@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Fast Checkout v124: este arquivo é GERADO por
+<!-- Fast Checkout v125: este arquivo é GERADO por
      `node build.js` a partir de src/ (template + css + js modulares, na ordem
      original). Não edite o index.html gerado; edite src/ e rode o build.
      A versão acima vem do marcador window.FC_VERSAO e acompanha o código. -->
@@ -1280,7 +1280,7 @@ document.documentElement.lang='pt-BR';
    preenchido, o formato/DDD é validado. Nenhuma chave nem formato
    de dado gravado muda: telefone continua gravado como digitado
    (a máscara é só de exibição/validação), valores continuam números. */
-window.FC_VERSAO='v124';
+window.FC_VERSAO='v125';
 var FC_VAL=(function(){
   function dig(v){return String(v==null?'':v).replace(/\D/g,'')}
   function ok(extra){var r={ok:1,erro:''};if(extra)for(var k in extra)r[k]=extra[k];return r}
@@ -1911,6 +1911,43 @@ function maqNorm(x){
 }
 /* CF.fech = fechamento do dia em etapas (v111): {atual:rascunho|null,hist:[retratos]}.
    Rascunho pausável mora aqui para fechar a tela no meio não perder nada. */
+/* v125: relatório diário completo arquivado no retrato (rel) + backup
+   interno do fechamento (bkInt). Campos opcionais: retrato antigo sem
+   rel continua válido e a área Relatórios mostra o que existe, rotulado. */
+function bkIntNorm(x){
+  return x&&typeof x==='object'&&['gravado','falhou','assumido'].includes(x.st)
+    ?{st:x.st,t:Math.max(0,+x.t||0),por:String(x.por==null?'':x.por).slice(0,40),copia:Math.max(0,+x.copia||0)}:null;
+}
+function relNorm(x){
+  if(!x||typeof x!=='object'||Array.isArray(x))return null;
+  const num=(v,m)=>Number.isFinite(+v)?Math.round(+v*100)/100:(m==null?0:m);
+  const txt=(v,n)=>String(v==null?'':v).slice(0,n);
+  const lista=(a,f,lim)=>(Array.isArray(a)?a:[]).slice(0,lim).map(f).filter(Boolean);
+  const grupo=a=>lista(a,g=>g&&typeof g==='object'?{n:txt(g.n,60),q:Math.max(0,Math.floor(+g.q)||0),v:num(g.v)}:null,30);
+  const ck=x.checklist&&typeof x.checklist==='object'?x.checklist:{};
+  return {horas:lista(x.horas,h=>h&&typeof h==='object'?{h:Math.min(23,Math.max(0,Math.floor(+h.h)||0)),q:Math.max(0,Math.floor(+h.q)||0),v:num(h.v)}:null,24),
+    tipos:grupo(x.tipos),
+    maisVendidos:lista(x.maisVendidos,m=>m&&typeof m==='object'?{n:txt(m.n,80),q:num(m.q)}:null,12),
+    cancelados:Math.max(0,Math.floor(+x.cancelados)||0),
+    cmvIdeal:num(x.cmvIdeal),cmvReal:x.cmvReal==null?null:num(x.cmvReal),
+    meta:num(x.meta),caixaDif:x.caixaDif==null?null:num(x.caixaDif),
+    ingredientes:lista(x.ingredientes,r=>r&&typeof r==='object'?{n:txt(r.n,60),u:txt(r.u,10),
+      ideal:num(r.ideal),real:r.real==null?null:num(r.real),idealValor:num(r.idealValor),
+      realValor:r.realValor==null?null:num(r.realValor),
+      desvioPct:r.desvioPct==null?null:num(r.desvioPct),desvioValor:r.desvioValor==null?null:num(r.desvioValor),
+      perda:num(r.perda),perdaValor:num(r.perdaValor)}:null,120),
+    checklist:{caixa:ck.caixa?1:0,moto:ck.moto?1:0,insumos:ck.insumos?1:0,perdas:ck.perdas?1:0,deslogar:ck.deslogar?1:0},
+    sangrias:lista(x.sangrias,g=>g&&typeof g==='object'?{d:txt(g.d,80),v:num(g.v)}:null,40),
+    ocorrencias:lista(x.ocorrencias,o=>o&&typeof o==='object'?{tipo:txt(o.tipo,60),cli:txt(o.cli,60),desc:txt(o.desc,160),valor:num(o.valor),cortesia:txt(o.cortesia,80)}:null,40),
+    equipe:lista(x.equipe,e=>e&&typeof e==='object'?{n:txt(e.n,60),q:Math.max(0,Math.floor(+e.q)||0),v:num(e.v),
+      ticket:num(e.ticket),tmo:e.tmo==null?null:num(e.tmo),tmoQ:Math.max(0,Math.floor(+e.tmoQ)||0),
+      canc:Math.max(0,Math.floor(+e.canc)||0),ocorr:Math.max(0,Math.floor(+e.ocorr)||0),
+      porHora:num(e.porHora),horasAtivas:Math.max(0,Math.floor(+e.horasAtivas)||0)}:null,30),
+    motoboys:lista(x.motoboys,m=>m&&typeof m==='object'?{n:txt(m.n,60),q:Math.max(0,Math.floor(+m.q)||0),
+      porHora:num(m.porHora),minPorEntrega:m.minPorEntrega==null?null:num(m.minPorEntrega),
+      tempoMedioRota:m.tempoMedioRota==null?null:num(m.tempoMedioRota)}:null,30),
+    sugestoes:lista(x.sugestoes,a=>txt(a,300)||null,8)};
+}
 function fechNorm(x){
   const o=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
   const num=(v,m)=>Number.isFinite(+v)?Math.round(+v*100)/100:(m==null?0:m);
@@ -1930,6 +1967,7 @@ function fechNorm(x){
       assumidas:lista(d.assumidas,a=>txt(a,120)||null,8),
       bk:d.bk&&typeof d.bk==='object'&&['baixado','recusado','falhou','assumido'].includes(d.bk.st)
         ?{st:d.bk.st,t:Math.max(0,+d.bk.t||0),por:txt(d.bk.por,40)}:null,
+      bkInt:bkIntNorm(d.bkInt),
       criado:Math.max(0,+d.criado||0),por:txt(d.por,40)};
   }
   const hist=lista(o.hist,e=>{
@@ -1943,6 +1981,7 @@ function fechNorm(x){
       assumidas:lista(e.assumidas,a=>txt(a,120)||null,8),
       bkFim:e.bkFim&&typeof e.bkFim==='object'&&['baixado','recusado','assumido'].includes(e.bkFim.st)
         ?{st:e.bkFim.st,t:Math.max(0,+e.bkFim.t||0),por:txt(e.bkFim.por,40)}:null,
+      bkInt:bkIntNorm(e.bkInt),rel:relNorm(e.rel),
       alertas:lista(e.alertas,a=>txt(a,160)||null,12),
       estoque:lista(e.estoque,s=>s&&typeof s==='object'?{n:txt(s.n,60),u:txt(s.u,10),usado:num(s.usado),pct:s.pct==null?null:num(s.pct),ficou:num(s.ficou),valor:num(s.valor),dif:num(s.dif)}:null,120),
       canais:grupo(e.canais),pagamentos:grupo(e.pagamentos),funcionarios:grupo(e.funcionarios)};
@@ -2330,8 +2369,8 @@ async function cpRest(t){
   bkApply(c)
 }
 function vCps(){
-  if(S.cps===undefined){cpCarrega();return '<h2>Cópias automáticas</h2><p class="mut">Carregando…</p>'}
-  return '<h2>Cópias automáticas</h2><p class="mut">'+(bkAutoOn()?'Feitas sozinhas no fechamento do dia e do caixa, na abertura do dia/caixa e antes de arquivar, restaurar ou apagar registro importante.':'O backup automático está <b>desligado</b>: nenhuma cópia nova é feita sozinha no uso normal — o sistema solicita o backup na hora do fechamento de turno. As cópias abaixo são antigas e continuam guardadas.')+' Ficam só neste navegador (as '+prCfg().n+' mais recentes, rotação automática).</p>'+(S.cps.length?S.cps.map(c=>`<div class="row"><span>${fdh(c.t)}<small class="fl" style="margin:0">${esc(c.nota||'Cópia automática')} · ${c.n} pedidos</small></span><button class="back" style="flex:none;padding:10px 14px" onclick="ask('Restaurar a cópia de ${fdh(c.t)}? Os dados atuais são trocados por ela (antes, guardo uma cópia deles).',()=>cpRest(${c.t}))">Restaurar</button></div>`).join(''):'<p class="mut">Nenhuma cópia ainda.</p>')
+  if(S.cps===undefined){cpCarrega();return '<h2>Backups guardados no sistema</h2><p class="mut">Carregando…</p>'}
+  return '<h2>Backups guardados no sistema</h2><p class="mut">O backup de cada fechamento de turno é gravado <b>dentro do sistema</b> pelo último botão do fechamento e aparece aqui, com data e hora, para restaurar quando precisar (só o dono restaura; antes de restaurar, guardo uma cópia dos dados atuais).'+(bkAutoOn()?' Com o automático ligado, cópias silenciosas também entram nesta lista.':' O automático segue desligado no uso normal: nada de cópia silenciosa nem aviso empurrando.')+' Ficam só neste navegador, as '+prCfg().n+' mais recentes (rotação automática) — para guardar mais fechamentos, aumente o número em Proteção dos dados, acima.</p>'+(S.cps.length?S.cps.map(c=>`<div class="row"><span>${fdh(c.t)}<small class="fl" style="margin:0">${esc(c.nota||'Cópia guardada no sistema')} · ${c.n} pedidos</small></span><button class="back" style="flex:none;padding:10px 14px" onclick="ask('Restaurar o backup de ${fdh(c.t)}? Os dados atuais são trocados por ele (antes, guardo uma cópia deles).',()=>cpRest(${c.t}))">Restaurar</button></div>`).join(''):'<p class="mut">Nenhum backup guardado ainda. O primeiro nasce no próximo fechamento de turno.</p>')
 }
 /* ===== Arquivar pedidos antigos: backup automático → motivo → confirmar quantidade → arquivar → histórico ===== */
 const AQM=['Fim do dia','Organizar a tela de Pedidos','Pedidos de teste'];
@@ -4685,7 +4724,7 @@ function vitTela(ag){
 }
 function vCaixa(){
   const s=S.cx||'res';
-  return `<div class="seg sm"><button class="${s==='res'?'on':''}" onclick="S.cx='res';draw()">Resumo</button><button class="${s==='vit'?'on':''}" onclick="S.cx='vit';draw()">Sinais vitais</button><button class="${s==='fec'?'on':''}" onclick="S.cx='fec';draw()">Fechamento</button><button class="${s==='dia'?'on':''}" onclick="S.cx='dia';draw()">Fechamento do dia</button><button class="${s==='ven'?'on':''}" onclick="S.cx='ven';draw()">Vendas</button><button class="${s==='pic'?'on':''}" onclick="S.cx='pic';draw()">Horários</button><button class="${s==='cnc'?'on':''}" onclick="S.cx='cnc';draw()">Cancelados</button><button class="${s==='can'?'on':''}" onclick="S.cx='can';draw()">Canais</button><button class="${s==='sug'?'on':''}" onclick="S.cx='sug';draw()">Sugestões</button><button class="${s==='fid'?'on':''}" onclick="S.cx='fid';draw()">Fidelidade</button><button class="${s==='cup'?'on':''}" onclick="S.cx='cup';draw()">Cupons</button><button class="${s==='cal'?'on':''}" onclick="S.cx='cal';draw()">Mapa de calor</button><button class="${s==='mar'?'on':''}" onclick="S.cx='mar';draw()">Margem</button><button class="${s==='sab'?'on':''}" onclick="S.cx='sab';draw()">Sabores</button><button class="${s==='ent'?'on':''}" onclick="S.cx='ent';draw()">Entregas</button><button class="${s==='map'?'on':''}" onclick="S.cx='map';draw()">Mapa</button><button class="${s==='clt'?'on':''}" onclick="S.cx='clt';draw()">Clientes</button><button class="${s==='ina'?'on':''}" onclick="S.cx='ina';draw()">Inativos</button><button class="${s==='luc'?'on':''}" onclick="S.cx='luc';draw()">Lucro</button><button class="${s==='etp'?'on':''}" onclick="S.cx='etp';draw()">Etapas</button><button class="${s==='eqp'?'on':''}" onclick="S.cx='eqp';draw()">Equipe</button></div>`+(s==='eqp'?(typeof vEquipe==='function'?vEquipe():''):s==='etp'?vEtp():s==='vit'?vitTela():s==='fec'?vFec():s==='dia'?(typeof vFechDia==='function'?vFechDia():''):s==='ven'?vVen():s==='pic'?vPico():s==='cnc'?vCnc():s==='can'?vCanais():s==='sug'?vSgr():s==='fid'?vFir():s==='cup'?vCupRep():s==='cal'?vCalor():s==='mar'?vMar():s==='sab'?vSab():s==='luc'?vLuc():s==='ent'?vEnt():s==='map'?vMapa():s==='clt'?vBase():s==='ina'?vIna():vRes());
+  return `<div class="seg sm"><button class="${s==='rel'?'on':''}" onclick="S.cx='rel';draw()">Relatórios do dia</button><button class="${s==='res'?'on':''}" onclick="S.cx='res';draw()">Resumo</button><button class="${s==='vit'?'on':''}" onclick="S.cx='vit';draw()">Sinais vitais</button><button class="${s==='fec'?'on':''}" onclick="S.cx='fec';draw()">Fechamento</button><button class="${s==='dia'?'on':''}" onclick="S.cx='dia';draw()">Fechamento do dia</button><button class="${s==='ven'?'on':''}" onclick="S.cx='ven';draw()">Vendas</button><button class="${s==='pic'?'on':''}" onclick="S.cx='pic';draw()">Horários</button><button class="${s==='cnc'?'on':''}" onclick="S.cx='cnc';draw()">Cancelados</button><button class="${s==='can'?'on':''}" onclick="S.cx='can';draw()">Canais</button><button class="${s==='sug'?'on':''}" onclick="S.cx='sug';draw()">Sugestões</button><button class="${s==='fid'?'on':''}" onclick="S.cx='fid';draw()">Fidelidade</button><button class="${s==='cup'?'on':''}" onclick="S.cx='cup';draw()">Cupons</button><button class="${s==='cal'?'on':''}" onclick="S.cx='cal';draw()">Mapa de calor</button><button class="${s==='mar'?'on':''}" onclick="S.cx='mar';draw()">Margem</button><button class="${s==='sab'?'on':''}" onclick="S.cx='sab';draw()">Sabores</button><button class="${s==='ent'?'on':''}" onclick="S.cx='ent';draw()">Entregas</button><button class="${s==='map'?'on':''}" onclick="S.cx='map';draw()">Mapa</button><button class="${s==='clt'?'on':''}" onclick="S.cx='clt';draw()">Clientes</button><button class="${s==='ina'?'on':''}" onclick="S.cx='ina';draw()">Inativos</button><button class="${s==='luc'?'on':''}" onclick="S.cx='luc';draw()">Lucro</button><button class="${s==='etp'?'on':''}" onclick="S.cx='etp';draw()">Etapas</button><button class="${s==='eqp'?'on':''}" onclick="S.cx='eqp';draw()">Equipe</button></div>`+(s==='rel'?(typeof vRelDiarios==='function'?vRelDiarios():''):s==='eqp'?(typeof vEquipe==='function'?vEquipe():''):s==='etp'?vEtp():s==='vit'?vitTela():s==='fec'?vFec():s==='dia'?(typeof vFechDia==='function'?vFechDia():''):s==='ven'?vVen():s==='pic'?vPico():s==='cnc'?vCnc():s==='can'?vCanais():s==='sug'?vSgr():s==='fid'?vFir():s==='cup'?vCupRep():s==='cal'?vCalor():s==='mar'?vMar():s==='sab'?vSab():s==='luc'?vLuc():s==='ent'?vEnt():s==='map'?vMapa():s==='clt'?vBase():s==='ina'?vIna():vRes());
 }
 const prd=()=>prd0().filter(o=>!o.cx);
 const prd0=()=>{const r=rpRange(S.pr||'hoje',Date.now(),S.pr0,S.pr1);return S.orders.filter(o=>o&&rpDentro(o.t,r))};
@@ -6893,7 +6932,7 @@ function vPr(){
   return `<section class="card ed"><h2>Proteção dos dados</h2>`+
     (PR.sv?`<p class="err">A última gravação FALHOU: ${esc(PR.sv)}.</p>`:'<p class="okc">Gravação neste aparelho: funcionando.</p>')+
     (PR.cp?`<p class="err">${esc(PR.cp)}</p>`:'')+
-    `<p class="mut">${c.auto?'Cópia automática LIGADA: a cada fechamento do dia e do caixa, na abertura do dia/caixa e antes de arquivar, restaurar ou apagar registro importante — o dono não precisa lembrar.':'Backup automático <b>desligado</b> (padrão desde a v124): nenhuma cópia silenciosa e nenhum aviso de backup no uso normal. O sistema <b>solicita o backup na hora do fechamento de turno</b> — baixar ou recusar fica registrado no retrato. O backup manual abaixo continua existindo para quem procurar.'} O arquivo para guardar fora do aparelho continua sendo download em 1 toque, porque o navegador não grava na pasta do dono sem permissão. Última cópia automática nesta sessão: ${PR.cpt?fdh(PR.cpt):'ainda nenhuma'}.${PR.cpl?' Atenção: este aparelho não permite guardar várias cópias; só a última está guardada.':''}</p>`+
+    `<p class="mut">${c.auto?'Cópia automática LIGADA: a cada fechamento do dia e do caixa, na abertura do dia/caixa e antes de arquivar, restaurar ou apagar registro importante — o dono não precisa lembrar.':'Backup automático <b>desligado</b> (padrão desde a v124): nenhuma cópia silenciosa e nenhum aviso de backup no uso normal. O <b>backup é gravado dentro do sistema no último botão do fechamento de turno</b>, listável e restaurável logo abaixo; baixar o arquivo é opcional e a escolha fica registrada no retrato. O backup manual continua existindo para quem procurar.'} O arquivo para guardar fora do aparelho continua sendo download em 1 toque, porque o navegador não grava na pasta do dono sem permissão. Última cópia automática nesta sessão: ${PR.cpt?fdh(PR.cpt):'ainda nenhuma'}.${PR.cpl?' Atenção: este aparelho não permite guardar várias cópias; só a última está guardada.':''}</p>`+
     `<label class="chk"><input type="checkbox" ${c.auto?'checked':''} onchange="prSet('auto',this.checked)"> Religar o backup automático e os avisos de backup (desligado = só solicita no fechamento)</label>`+
     `<label class="fl">Quantas cópias automáticas guardar (1 a 30)<input type="number" inputmode="numeric" min="1" max="30" value="${c.n}" onchange="prSet('n',this.value)"></label>`+
     `<h2 style="margin-top:14px">Espaço usado</h2>`+
@@ -7197,15 +7236,46 @@ function fechAlertas(d,C,V,M){
   return a;
 }
 function fechRetrato(d){
-  const C=fechCmv(d),V=fechVendas(d),M=fechMoto(d),G=fcFig(fechOrds(d.ini,Date.now()));
+  const C=fechCmv(d),V=fechVendas(d),M=fechMoto(d),H=fechOrds(d.ini,Date.now()),G=fcFig(H);
   const vit=typeof vitDados==='function'?vitDados():null;
+  /* v125: parâmetros completos do turno arquivados no retrato (rel),
+     para a área Relatórios mostrar o dia inteiro depois, com gráficos.
+     Tudo nasce das mesmas contas da tela do fechamento. */
+  const horasMap=new Map();
+  H.forEach(o=>{const h=new Date(o.t).getHours();const a=horasMap.get(h)||{h,q:0,vC:0};a.q++;a.vC+=rpCent(o.total);horasMap.set(h,a)});
+  const hs=[...horasMap.keys()].sort((a,b)=>a-b),horas=[];
+  if(hs.length)for(let h=hs[0];h<=hs[hs.length-1];h++){const a=horasMap.get(h)||{h,q:0,vC:0};horas.push({h,q:a.q,v:rpVal(a.vC)})}
+  const itens=new Map();
+  H.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{if(i&&i.name)itens.set(i.name,(itens.get(i.name)||0)+(+i.q||0))}));
+  const totIR=typeof ftTotaisIR==='function'?ftTotaisIR(C):null;
+  const eqp=typeof eqpDados==='function'?eqpDados(H,S.orders.filter(o=>o&&o.cx&&o.t>=d.ini)):{funcionarios:[],motoboys:[]};
+  const rel={horas,tipos:V.tipos,
+    maisVendidos:[...itens.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,q])=>({n,q})),
+    cancelados:S.orders.filter(o=>o&&o.cx&&o.t>=d.ini).length,
+    cmvIdeal:C.cmv,cmvReal:totIR?totIR.realTot:null,
+    meta:(CF.mg&&+CF.mg.t)||30,caixaDif:G.cd==null?null:pr2(G.cd-G.e),
+    ingredientes:C.rows.filter(r=>r.ideal>0||(r.real||0)>0||r.perda>0).slice(0,120)
+      .map(r=>({n:r.n,u:r.u,ideal:r.ideal,real:r.real,idealValor:r.idealValor,realValor:r.realValor,
+        desvioPct:r.desvioPct,desvioValor:r.desvioValor,perda:r.perda,perdaValor:r.perdaValor})),
+    checklist:{caixa:d.feitas.includes(2)?1:0,moto:d.feitas.includes(3)?1:0,
+      insumos:d.contOk?1:0,perdas:d.perdasOk?1:0,deslogar:d.deslogarOk?1:0},
+    sangrias:(FC.desp||[]).filter(x=>x&&(x.d||x.v)).slice(0,40)
+      .map(x=>({d:String(x.d||'Saída').slice(0,80),v:+String(x.v).replace(',','.')||0})),
+    ocorrencias:(typeof rm==='function'?rm().ocorr:[]).filter(o=>o.t>=d.ini).slice(0,40)
+      .map(o=>({tipo:o.tipo||'',cli:o.cli||'',desc:o.desc||'',valor:+o.valor||0,cortesia:o.cortesia||''})),
+    equipe:eqp.funcionarios.map(e=>({n:e.n,q:e.q,v:e.v,ticket:e.ticket,tmo:e.tmo,tmoQ:e.tmoQ,
+      canc:e.canc,ocorr:e.ocorr,porHora:e.porHora,horasAtivas:e.horasAtivas})),
+    motoboys:eqp.motoboys.map(m=>({n:m.n,q:m.q,porHora:m.porHora,
+      minPorEntrega:m.minPorEntrega,tempoMedioRota:m.tempoMedioRota})),
+    sugestoes:typeof ftSugestoes==='function'?ftSugestoes(C):[]};
   return {id:d.id,t:Date.now(),dia:d.dia,ini:d.ini,por:String(S.u.n||'').slice(0,40),
     pedidos:V.pedidos,vendas:V.tot,ticket:V.ticket,cmv:C.cmvAjustado,cmvPct:C.cmvAjustadoPct,
     cmvDre:C.auditoria?C.auditoria.cmvDre:null,
-    sobrou:pr2(V.tot-C.cmvAjustado-(typeof canDados==='function'?canDados(fechOrds(d.ini,Date.now())).T.cm+canDados(fechOrds(d.ini,Date.now())).T.tx:0)-M.tx),
+    sobrou:pr2(V.tot-C.cmvAjustado-(typeof canDados==='function'?canDados(H).T.cm+canDados(H).T.tx:0)-M.tx),
     assumidas:(d.assumidas||[]).slice(0,8),
     perdas:C.perdas,difCont:C.difCont,caixaEsp:G.e,caixaCont:G.cd,motoQ:M.q,motoTx:M.tx,backup:0,
     bkFim:d.bk&&['baixado','recusado','assumido'].includes(d.bk.st)?{st:d.bk.st,t:d.bk.t||0,por:d.bk.por||''}:null,
+    bkInt:typeof bkIntNorm==='function'?bkIntNorm(d.bkInt):null,rel,
     alertas:fechAlertas(d,C,V,M),
     estoque:C.rows.slice(0,120).map(r=>({n:r.n,u:r.u,usado:r.uso,pct:r.pctUso,ficou:r.contado==null?r.esperado:r.contado,valor:r.valorEstoque,dif:r.dif==null?0:r.dif})),
     canais:V.canais,pagamentos:V.pagamentos,funcionarios:V.funcionarios,
@@ -7215,18 +7285,37 @@ async function fechConcluir(forcar){
   const d=fechAtual();if(!d||!fechPode())return;
   if(![1,2,3].every(n=>d.feitas.includes(n))){S.fechErro='Passe pelas etapas 1, 2 e 3 antes de concluir.';return draw()}
   const retrato=fechRetrato(d),vit=retrato._vit;delete retrato._vit;
+  /* v125 (Renan): o ÚLTIMO botão do fechamento faz o backup DENTRO do
+     sistema — cópia completa guardada no aparelho, listável e
+     restaurável na Configuração do aplicativo — e só depois trava,
+     desloga e zera o turno. Vale sempre, com o automático ligado ou
+     desligado (o automático continua governando só as cópias silenciosas
+     do uso normal). O retrato entra no histórico ANTES da cópia, para o
+     backup já conter o relatório do dia. Baixar o arquivo é opcional e
+     recusar não impede o backup interno. Se gravar falhar: nada fecha,
+     tenta de novo ou segue assumindo registrado (forcar). */
+  const quem=String(S.u.n||'').slice(0,40);
+  let backupT=0;
+  if(forcar){
+    retrato.bkInt={st:'assumido',t:Date.now(),por:quem,copia:0};
+    d.bkInt=retrato.bkInt;
+  }else{
+    retrato.bkInt={st:'gravado',t:Date.now(),por:quem,copia:0};
+  }
   CF.fech={atual:d,hist:[retrato,...fechHist()].slice(0,60)};
   fechGrava();
-  let backupT=0;
-  /* v124: cópia automática no fechamento só se o dono religou o automático.
-     Desligado, vale a solicitação feita na tela do fechamento (d.bk). */
-  try{if(bkAutoOn()){backupT=await cpSalva('Fechamento do dia de '+fcDf(d.dia));PR.cp='';PR.cpt=Date.now()}}
-  catch(e){
-    if(!forcar){
-      CF.fech={atual:d,hist:fechHist().filter(x=>x.id!==retrato.id)};fechGrava();
-      S.fechErro='A cópia automática do fechamento falhou ('+prErr(e)+'). Libere espaço ou baixe o backup em arquivo e tente de novo — ou conclua mesmo assim.';
+  if(!forcar){
+    try{backupT=await cpSalva('Backup do fechamento de turno de '+fcDf(d.dia));PR.cp='';PR.cpt=Date.now()}
+    catch(e){
+      CF.fech={atual:d,hist:fechHist().filter(x=>x.id!==retrato.id)};
+      d.bkInt={st:'falhou',t:Date.now(),por:quem,copia:0};
+      S.fechErro='O backup no sistema falhou ('+prErr(e)+'). Nada foi fechado nem zerado. Libere espaço e toque de novo no último botão — ou siga assumindo sem o backup interno, registrado no retrato.';
+      hist('backup','Backup interno do fechamento de turno FALHOU: '+prErr(e));
+      fechGrava();
       return draw();
     }
+    retrato.bkInt={st:'gravado',t:backupT,por:quem,copia:backupT};
+    d.bkInt=retrato.bkInt;
   }
   retrato.backup=backupT||0;
   /* caixa do período vira fechamento salvo e a conferência zera */
@@ -7240,9 +7329,9 @@ async function fechConcluir(forcar){
   CF.fech={atual:null,hist:[retrato,...fechHist().filter(x=>x.id!==retrato.id)].slice(0,60)};
   S.cv={};S.fechErro='';S.fechUltimo=retrato.id;
   const bkTxt=retrato.bkFim?(retrato.bkFim.st==='baixado'?' Backup baixado no fechamento.':retrato.bkFim.st==='recusado'?' Backup recusado no fechamento.':' Fechou assumindo sem o backup (download falhou ou não foi feito).'):'';
-  hist('caixa','Fechou o dia de '+fcDf(d.dia)+': '+retrato.pedidos+' pedidos, '+R(retrato.vendas)+', CMV ajustado '+R(retrato.cmv)+(retrato.cmvPct==null?'':' ('+f3(retrato.cmvPct)+'%)')+'. '+(backupT?'Cópia automática guardada.':bkAutoOn()?'Cópia automática NÃO guardada (concluído mesmo assim).':'Sem cópia automática (desligado).')+bkTxt);
+  hist('caixa','Fechou o dia de '+fcDf(d.dia)+': '+retrato.pedidos+' pedidos, '+R(retrato.vendas)+', CMV ajustado '+R(retrato.cmv)+(retrato.cmvPct==null?'':' ('+f3(retrato.cmvPct)+'%)')+'. '+(backupT?'Backup gravado no sistema.':'Backup interno NÃO gravado (seguiu assumindo, registrado).')+bkTxt);
   fechGrava();draw();
-  tOk('Dia fechado e arquivado.'+(backupT?' Backup automático guardado.':''));
+  tOk('Dia fechado e arquivado.'+(backupT?' Backup gravado no sistema.':''));
 }
 function fechBaixarBackup(){
   if(S.u&&S.u.r==='dono')return bkRap();
@@ -7320,10 +7409,10 @@ function fechEtapa4(d){
   </section>`;
   h+=fechGrafico('Canais do dia',r.canais.map(c=>[c.n,c.v]));
   h+=`<section class="card"><h2>Backup do fechamento</h2>
-  <p class="mut">${bkAutoOn()?'Ao concluir, o sistema guarda sozinho uma cópia completa neste aparelho (rotação das últimas '+prCfg().n+'), sem o dono precisar pedir.':'O backup automático está desligado: ao concluir, nenhuma cópia é feita sozinha. Baixe o arquivo agora se quiser — recusar não bloqueia o fechamento.'} O arquivo para guardar fora do aparelho é download em 1 toque, protegido por senha: o navegador não grava na pasta do dono sem permissão.</p>
+  <p class="mut">Ao concluir, o sistema grava o backup dentro dele mesmo — cópia completa neste aparelho, listável e restaurável na Configuração do aplicativo (rotação das últimas ${prCfg().n}). O arquivo para guardar fora do aparelho é opcional, download em 1 toque protegido por senha: recusar o arquivo não impede o backup interno.</p>
   <div class="nv"><button class="back" onclick="fechBaixarBackup()">Baixar backup em arquivo (1 toque)</button>
   <button class="go" onclick="fechConcluir()">Concluir fechamento do dia</button></div>
-  ${S.fechErro&&bkAutoOn()?`<button class="back" style="width:100%;margin-top:8px" onclick="fechConcluir(1)">Concluir mesmo sem a cópia automática</button>`:''}
+  ${S.fechErro&&d.bkInt&&d.bkInt.st==='falhou'?`<button class="back" style="width:100%;margin-top:8px" onclick="fechConcluir(1)">Seguir assumindo sem o backup interno e concluir</button>`:''}
   <p class="mut">Ao concluir: retrato arquivado, conferência do caixa zerada para o próximo dia, estoque contado como inicial e valores preservados. Pedidos e relatórios continuam consultáveis.</p></section>`;
   return h;
 }
@@ -7404,7 +7493,7 @@ const MODULOS=[
   {id:'makeline',n:'Makeline',d:'Cozinha, tela preta',tab:'makeline'},
   {id:'despacho',n:'Despacho',d:'Mapa e motoboys',tab:'despacho'},
   {id:'vitais',n:'Sinais vitais',d:'A loja em números',tab:'vitais'},
-  {id:'relatorios',n:'Relatórios',d:'Vendas, canais, caixa',tab:'caixa',cx:'res'},
+  {id:'relatorios',n:'Relatórios',d:'Fechamentos por dia e turno',tab:'caixa',cx:'rel'},
   {id:'fechamento',n:'Fechamento',d:'Fechar o dia em etapas',tab:'caixa',cx:'dia'},
   {id:'estoque',n:'Estoque',d:'Insumos e validade',tab:'estoque'},
   {id:'menu',n:'Cardápio',d:'Produtos e preços',tab:'menu'},
@@ -11351,13 +11440,13 @@ async function ftBkBaixar(){
 }
 function ftBkHtml(d){
   const bk=d.bk;
-  let h='<h2>Backup do fechamento</h2>';
+  let h='<h2>Backup do fechamento em arquivo (opcional)</h2>';
   if(bk&&bk.st==='baixado')return h+`<p class="okc">Backup baixado ✓${bk.t?' às '+hm(bk.t):''}${bk.por?' por '+esc(bk.por):''}. Fica registrado no retrato do turno.</p>`;
   if(bk&&bk.st==='recusado')return h+`<p class="mut">Backup recusado neste fechamento${bk.por?' por '+esc(bk.por):''} — fica registrado no retrato. Mudou de ideia? Dá para baixar ainda.</p>`
     +(S.u&&S.u.r==='dono'?bkCampos(1,'ftBkBaixar()'):'');
   if(bk&&bk.st==='assumido')return h+`<p class="mut">Fechamento seguindo sem o backup, assumido${bk.por?' por '+esc(bk.por):''} — fica registrado no retrato.</p>`
     +(S.u&&S.u.r==='dono'?bkCampos(1,'ftBkBaixar()'):'');
-  h+=`<p class="mut">Quer baixar o backup agora? O backup automático está ${bkAutoOn()?'ligado':'desligado'} e nenhum aviso fica empurrando durante o turno — é só aqui, no fechamento, que o sistema solicita. Recusar não bloqueia o fechamento; a escolha fica registrada no retrato.</p>`;
+  h+=`<p class="mut">Quer baixar também o arquivo de backup, para guardar fora do aparelho? É opcional: o backup de verdade é gravado <b>dentro do sistema</b> no último botão, logo abaixo, e recusar o arquivo não impede nada. A escolha fica registrada no retrato.</p>`;
   if(bk&&bk.st==='falhou')h+=`<p class="err" role="alert">A última tentativa de download falhou. Tente de novo ou siga assumindo sem o backup.</p>`;
   if(S.u&&S.u.r==='dono'){
     h+=bkCampos(1,'ftBkBaixar()')+(S.bm&&S.bmk!=='r'?`<p class="${bkCls(S.bm)}">${esc(S.bm)}</p>`:'')
@@ -11372,14 +11461,8 @@ function ftBkHtml(d){
   }
   return h;
 }
-function ftFechar(){
+function ftFechar(forcar){
   const d=fechAtual();if(!d||!fechPode())return;
-  if(!ftBkDecidido(d)){
-    S.fechErro=d.bk&&d.bk.st==='falhou'
-      ?'O download do backup falhou: tente de novo no bloco Backup do fechamento ou siga assumindo sem o backup.'
-      :'Antes de fechar, responda à solicitação de backup no bloco Backup do fechamento: baixar agora ou agora não.';
-    return draw();
-  }
   const pend=ftPendencias(d);
   if(pend.length&&!S.ftAssumir){
     S.fechErro='Falta conferir: '+pend.join(', ')+'. Termine a conferência ou marque que assume as pendências.';
@@ -11394,11 +11477,17 @@ function ftFechar(){
       fechGrava();
     }
     S.ftAssumir=0;
-    await fechConcluir();
+    /* ordem do Renan: conferência -> backup no sistema (último botão,
+       dentro de fechConcluir) -> trava, desloga e zera o turno. */
+    await fechConcluir(forcar?1:0);
     if(!fechAtual())ftTravarDeslogar();
   };
   if(pend.length)return ask('Fechar o turno assumindo estas pendências? '+pend.join(', ')+'. Fica registrado no retrato do turno.',concluir);
   return concluir();
+}
+function ftFecharAssumir(){
+  const d=fechAtual();if(!d)return;
+  ask('Seguir sem o backup interno e fechar o turno? Fica registrado no retrato que o backup no sistema não foi gravado.',()=>ftFechar(1));
 }
 function ftResumoLinhas(r){
   const linhas=[['Turno de',fcDf(r.dia)],['Pedidos',String(r.pedidos)],['Vendeu',R(r.vendas)],
@@ -11408,7 +11497,9 @@ function ftResumoLinhas(r){
   linhas.push(['Perdas',R(r.perdas)],['Caixa esperado × contado',R(r.caixaEsp)+' × '+(r.caixaCont==null?'não informado':R(r.caixaCont))],
     ['Motoboys',r.motoQ+' entregas · taxas '+R(r.motoTx)]);
   (r.canais||[]).forEach(c=>linhas.push(['Canal '+c.n,R(c.v)]));
-  if(r.bkFim)linhas.push(['Backup do fechamento',r.bkFim.st==='baixado'?'baixado'+(r.bkFim.t?' às '+hm(r.bkFim.t):'')+(r.bkFim.por?' por '+r.bkFim.por:'')
+  if(r.rel)linhas.push(['CMV ideal × real',R(r.rel.cmvIdeal)+' × '+(r.rel.cmvReal==null?'sem contagem':R(r.rel.cmvReal))]);
+  if(r.bkInt)linhas.push(['Backup no sistema',r.bkInt.st==='gravado'?'gravado ✓'+(r.bkInt.t?' às '+hm(r.bkInt.t):'')+(r.bkInt.por?' por '+r.bkInt.por:''):'não gravado (assumido)'+(r.bkInt.por?' por '+r.bkInt.por:'')]);
+  if(r.bkFim)linhas.push(['Backup em arquivo',r.bkFim.st==='baixado'?'baixado'+(r.bkFim.t?' às '+hm(r.bkFim.t):'')+(r.bkFim.por?' por '+r.bkFim.por:'')
     :r.bkFim.st==='recusado'?'recusado'+(r.bkFim.por?' por '+r.bkFim.por:''):'não baixado (assumido)'+(r.bkFim.por?' por '+r.bkFim.por:'')]);
   (r.assumidas||[]).forEach(a=>linhas.push(['Pendência assumida',a]));
   (r.alertas||[]).forEach(a=>linhas.push(['Alerta',a]));
@@ -11612,7 +11703,10 @@ function ftPagina2(d,T){
   <p class="mut">${pend.length?'Falta conferir: '+esc(pend.join(', '))+'.':'Conferência completa. Ao fechar: retrato arquivado com resumo de 1 página, caixa zerado e estoque contado como inicial do próximo turno.'}</p>
   ${ftBkHtml(d)}
   ${pend.length?`<label class="chk"><input type="checkbox" ${S.ftAssumir?'checked':''} onchange="S.ftAssumir=this.checked?1:0;draw()"> Assumo fechar com estas pendências (fica registrado no retrato)</label>`:''}
-  <button class="go ft-fechar" ${pend.length&&!S.ftAssumir?'disabled':''} onclick="ftFechar()">${pend.length?'FECHAR TURNO COM PENDÊNCIAS ASSUMIDAS':'FECHAR TURNO'}</button>
+  <p class="mut"><b>Último passo:</b> o botão abaixo grava o <b>backup dentro do próprio sistema</b> (cópia completa guardada neste aparelho, listável e restaurável na Configuração do aplicativo) e só depois trava, desloga todo mundo e zera o turno. O relatório do dia fica na área <b>Relatórios</b>.</p>
+  ${d.bkInt&&d.bkInt.st==='falhou'?'<p class="err" role="alert">A última tentativa de gravar o backup no sistema falhou e nada foi fechado. Tente de novo no botão abaixo ou siga assumindo sem o backup interno.</p>':''}
+  <button class="go ft-fechar" ${pend.length&&!S.ftAssumir?'disabled':''} onclick="ftFechar()">${d.bkInt&&d.bkInt.st==='falhou'?'TENTAR DE NOVO: BACKUP NO SISTEMA E FECHAR O TURNO':pend.length?'BACKUP NO SISTEMA E FECHAR COM PENDÊNCIAS ASSUMIDAS':'FAZER BACKUP NO SISTEMA E FECHAR O TURNO'}</button>
+  ${d.bkInt&&d.bkInt.st==='falhou'?'<button class="back" style="width:100%;margin-top:8px" onclick="ftFecharAssumir()">Seguir assumindo sem o backup interno e fechar</button>':''}
   <div class="nv" style="margin-top:8px"><button class="back" onclick="ftPagina(1)">← Voltar aos números do turno</button></div></section>`;
   return h;
 }
@@ -12040,6 +12134,142 @@ function vNegocio(){
   ${NEG_TIPOS.map(op).join('')}
   ${podeMudar?'':'<p class="mut">Só o dono ou quem tem acesso à rota da makeline muda o tipo de negócio.</p>'}
   </section>`;
+}
+/* ===== v125: área Relatórios — relatórios diários de fechamento =====
+   Pedido do Renan em 18/12/2026: os relatórios são diários e precisam de
+   um ambiente próprio para acessar. A área Relatórios (tela inicial)
+   lista os fechamentos por dia/turno e, ao abrir um dia, mostra o
+   relatório completo arquivado no retrato: números, vendas por hora,
+   gráfico total ideal x real em pé, CMV ideal x real, tabela por
+   ingrediente, checklist, backup registrado e todos os parâmetros do
+   turno. Retrato antigo sem parâmetros completos (sem rel) mostra o
+   que existe, rotulado — nada é inventado. */
+function relBkTxt(x){
+  const p=[];
+  if(x.bkInt)p.push(x.bkInt.st==='gravado'
+    ?'backup no sistema ✓'+(x.bkInt.t?' às '+hm(x.bkInt.t):'')
+    :'backup interno não gravado (assumido)');
+  else if(x.backup)p.push('cópia guardada no sistema ✓');
+  if(x.bkFim)p.push(x.bkFim.st==='baixado'?'arquivo baixado ✓'
+    :x.bkFim.st==='recusado'?'arquivo recusado':'arquivo não baixado (assumido)');
+  return p.length?p.join(' · '):'backup sem registro';
+}
+function relCmvTxt(x){
+  if(x.rel)return 'CMV ideal '+R(x.rel.cmvIdeal)+' × real '+(x.rel.cmvReal==null?'sem contagem':R(x.rel.cmvReal));
+  return 'CMV '+R(x.cmv)+(x.cmvPct==null?'':' ('+f3(x.cmvPct)+'%)');
+}
+function relFiltrados(){
+  const per=+S.relPer||0,busca=String(S.relBusca||'').trim().toLowerCase();
+  const lim=per?Date.now()-per*864e5:0;
+  return fechHist().filter(x=>{
+    if(lim&&x.t<lim)return false;
+    if(busca&&!(fcDf(x.dia)+' '+x.dia+' '+(x.por||'')).toLowerCase().includes(busca))return false;
+    return true;
+  });
+}
+function vRelDiarios(){
+  if(!fechPode())return '<p class="mut">Sem permissão. Os relatórios diários são do dono ou do gerente com acesso a Relatórios.</p>';
+  const aberto=S.relId?fechHist().find(x=>x.id===S.relId):null;
+  if(aberto)return relDetalhe(aberto);
+  const L=relFiltrados(),todos=fechHist();
+  const totVendas=rpSoma(L.map(x=>x.vendas)),totPed=L.reduce((a,x)=>a+x.pedidos,0);
+  const cmvs=L.filter(x=>x.cmvPct!=null);
+  const cmvMedio=cmvs.length?Math.round(cmvs.reduce((a,x)=>a+x.cmvPct,0)/cmvs.length*10)/10:null;
+  let h=`<section class="card"><h2>Relatórios do dia — fechamentos por dia e turno</h2>
+  <p class="mut">Cada fechamento de turno vira um relatório diário arquivado aqui, com os gráficos e todos os parâmetros do turno. Toque num dia para abrir o relatório completo.</p>
+  <div class="row"><label class="fl" style="flex:1">Período<select onchange="S.relPer=+this.value;draw()">
+    ${[[0,'Todos os fechamentos'],[7,'Últimos 7 dias'],[30,'Últimos 30 dias'],[90,'Últimos 90 dias']]
+      .map(([v,t])=>`<option value="${v}" ${(+S.relPer||0)===v?'selected':''}>${t}</option>`).join('')}
+  </select></label>
+  <label class="fl" style="flex:1">Buscar por data ou quem fechou<input type="search" value="${esc(S.relBusca||'')}" placeholder="Ex.: 18/12 ou Maria" onchange="S.relBusca=this.value;draw()"></label></div>
+  ${L.length?`<div class="fech-kpis">${kpi('Fechamentos no período',L.length)}${kpi('Vendido no período',R(totVendas))}
+  ${kpi('Pedidos no período',totPed)}${kpi('CMV médio dos fechamentos',cmvMedio==null?'—':f3(cmvMedio)+'%')}</div>`:''}
+  </section>`;
+  if(!todos.length)
+    return h+'<section class="card"><p class="mut">Nenhum fechamento arquivado ainda. Ao fechar o primeiro turno, o relatório do dia aparece aqui, com vendas por hora, ideal × real e todos os parâmetros.</p></section>';
+  if(!L.length)
+    return h+'<section class="card"><p class="mut">Nenhum fechamento neste período ou busca. Limpe a busca ou amplie o período.</p></section>';
+  h+='<section class="card"><h2>Dias fechados ('+L.length+')</h2>'
+    +L.map(x=>{
+      const idx=todos.findIndex(y=>y.id===x.id),ant=todos[idx+1];
+      const dif=ant&&ant.vendas>0?Math.round((x.vendas/ant.vendas-1)*100):null;
+      return `<div class="fh"><button class="fhr" onclick="S.relId='${x.id}';draw()" aria-label="Abrir o relatório de ${fcDf(x.dia)}">
+      <span><b>${fcDf(x.dia)}</b>${x.por?' · fechado por '+esc(x.por):''}<br>
+      <small class="mut">${x.pedidos} pedidos · ${relCmvTxt(x)} · caixa ${R(x.caixaEsp)} × ${x.caixaCont==null?'não informado':R(x.caixaCont)} · ${relBkTxt(x)}${x.rel?'':' · relatório antigo, parâmetros parciais'}</small></span>
+      <span class="fhv"><b>${R(x.vendas)}</b>${dif==null?'':`<br><small class="mut">${dif===0?'igual ao anterior':(dif>0?'▲ ':'▼ ')+Math.abs(dif)+'% vs. fechamento anterior'}</small>`}</span>
+      </button></div>`;
+    }).join('')
+    +'</section>';
+  return h;
+}
+function relDetalhe(x){
+  const todos=fechHist(),idx=todos.findIndex(y=>y.id===x.id),ant=todos[idx+1];
+  const rel=x.rel;
+  let h=`<button class="back" onclick="S.relId=null;draw()">← Todos os relatórios do dia</button>
+  <section class="card"><h2>Relatório do turno de ${fcDf(x.dia)}</h2>
+  <p class="mut">Fechado às ${fdh(x.t)}${x.por?' por '+esc(x.por):''}. ${rel?'Parâmetros completos do turno, arquivados no fechamento.':'<b>Relatório antigo:</b> este fechamento é de antes dos parâmetros completos, então abaixo aparece só o que foi arquivado na época — nada foi inventado.'}</p>
+  <div class="ft-veredito">
+    <div class="ft-num"><small>Vendeu</small><b>${R(x.vendas)}</b><span class="mut">${x.pedidos} pedidos${rel&&rel.cancelados?' · '+rel.cancelados+' cancelado'+(rel.cancelados===1?'':'s'):''} · ticket médio ${R(x.ticket)}</span></div>
+    <div class="ft-num"><small>Sobrou depois de ingredientes e taxas</small><b>${x.sobrou==null?'—':R(x.sobrou)}</b><span class="mut">antes das contas fixas (aluguel, folha)</span></div>
+    <div class="ft-num"><small>CMV do turno</small><b>${x.cmvPct==null?'—':f3(x.cmvPct)+'%'}</b><span class="mut">${relCmvTxt(x)}${rel?' · meta de '+f3(rel.meta)+'%':''}</span></div>
+  </div>
+  ${kpi('Caixa esperado × contado',R(x.caixaEsp)+' × '+(x.caixaCont==null?'não informado':R(x.caixaCont))+(rel&&rel.caixaDif!=null?' · diferença de '+R(Math.abs(rel.caixaDif)):'') )}
+  ${kpi('Perdas registradas',R(x.perdas))}
+  ${kpi('Motoboys',x.motoQ+' entregas · taxas '+R(x.motoTx))}
+  ${kpi('Backup do fechamento',relBkTxt(x)+(x.bkInt&&x.bkInt.por?' · por '+esc(x.bkInt.por):''))}
+  ${ant?kpi('Contra o fechamento anterior ('+fcDf(ant.dia)+')',
+    R(ant.vendas)+' · '+(ant.vendas>0?((x.vendas>=ant.vendas?'▲ ':'▼ ')+Math.abs(Math.round((x.vendas/ant.vendas-1)*100))+'% em vendas'):'sem base de comparação')
+    +(ant.cmvPct!=null&&x.cmvPct!=null?' · CMV '+f3(ant.cmvPct)+'% → '+f3(x.cmvPct)+'%':'')):''}
+  <div class="nv" style="margin-top:8px"><button class="go" onclick="ftResumoPrint('${x.id}')">Imprimir ou copiar o resumo</button>
+  <a class="back" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${ftResumoWhats(x.id)}">Enviar resumo no WhatsApp</a></div>
+  </section>`;
+  if(rel&&rel.horas.length){
+    const maxH=Math.max(1,...rel.horas.map(a=>a.v));
+    const pico=rel.horas.reduce((m,a)=>a.v>(m?m.v:-1)?a:m,null);
+    h+=`<section class="card"><h2>Vendas por hora</h2><div class="ft-horas" role="img" aria-label="Gráfico de vendas por hora do dia">${rel.horas.map(a=>`<div class="ft-hora${pico&&a.h===pico.h&&a.v>0?' pico':''}"><b>${a.v?R(a.v):''}</b><i style="height:${Math.max(4,Math.round(a.v/maxH*110))}px"></i><small>${a.h}h</small><small>${a.q} ped.</small></div>`).join('')}</div>
+    <p class="mut">A barra vermelha é a hora que mais vendeu${pico?' ('+pico.h+'h, '+R(pico.v)+')':''}.</p></section>`;
+  }
+  if(rel&&typeof ftGraficoIdealReal==='function')
+    h+=ftGraficoIdealReal({vendas:x.vendas,rows:rel.ingredientes});
+  h+=fechGrafico('Canais de venda',(x.canais||[]).map(c=>[c.n,c.v]));
+  h+=fechGrafico('Formas de pagamento',(x.pagamentos||[]).map(c=>[c.n,c.v]));
+  if(rel)h+=fechGrafico('Tipos de pedido',rel.tipos.map(c=>[c.n,c.v]));
+  if(rel&&rel.maisVendidos.length)
+    h+=`<section class="card"><h2>Mais vendidos do turno</h2>${bars(rel.maisVendidos.map(m=>[m.n,m.q]),v=>f3(v)+'×')}</section>`;
+  if(rel){
+    const ck=rel.checklist,passo=(t,ok)=>`<div class="row"><span>${t}</span><b>${ok?'feito ✓':'não conferido'}</b></div>`;
+    h+=`<section class="card"><h2>Checklist da conferência</h2>
+    ${passo('1 · Contar o caixa',ck.caixa)}${passo('2 · Conferir motoboys e entregas',ck.moto)}
+    ${passo('3 · Contar os insumos',ck.insumos)}${passo('4 · Registrar as perdas do turno',ck.perdas)}
+    ${passo('5 · Travar e deslogar todo mundo',ck.deslogar)}
+    ${passo('Último botão · Backup gravado no sistema',x.bkInt&&x.bkInt.st==='gravado')}
+    ${(x.assumidas||[]).length?'<h2>Pendências assumidas</h2>'+x.assumidas.map(a=>`<p class="err">• ${esc(a)}</p>`).join(''):''}
+    </section>`;
+  }
+  if(rel&&rel.equipe.length)
+    h+='<section class="card"><h2>Equipe no turno</h2>'+rel.equipe.map(e=>
+      `<div class="row"><span><b>${esc(e.n)}</b><br><small class="mut">${e.q} pedidos · ticket médio ${R(e.ticket)} · ${f3(e.porHora)} por hora ativa${e.tmo==null?'':' · TMO '+f3(e.tmo)+' min (medido em '+e.tmoQ+' de '+e.q+')'}${e.canc?' · '+e.canc+' cancelamento'+(e.canc===1?'':'s'):''}${e.ocorr?' · '+e.ocorr+' ocorrência'+(e.ocorr===1?'':'s'):''}</small></span><b>${R(e.v)}</b></div>`).join('')+'</section>';
+  else if((x.funcionarios||[]).length)
+    h+='<section class="card"><h2>Funcionários (registro da época)</h2>'+x.funcionarios.map(z=>
+      `<div class="row"><span>${esc(z.n)}<br><small class="mut">${z.q} pedidos</small></span><b>${R(z.v)}</b></div>`).join('')+'</section>';
+  if(rel&&rel.motoboys.length)
+    h+='<section class="card"><h2>Motoboys no turno</h2>'+rel.motoboys.map(m=>
+      `<div class="row"><span><b>${esc(m.n)}</b><br><small class="mut">${m.q} entregas · ${f3(m.porHora)} entregas/hora${m.minPorEntrega==null?'':' · '+f3(m.minPorEntrega)+' min por entrega'}${m.tempoMedioRota==null?'':' · rota média '+f3(m.tempoMedioRota)+' min'}</small></span></div>`).join('')+'</section>';
+  if(rel&&(rel.sangrias.length||rel.ocorrencias.length)){
+    h+='<section class="card"><h2>Sangrias, saídas e ocorrências</h2>';
+    h+=rel.sangrias.length?rel.sangrias.map(g=>`<div class="row"><span>${esc(g.d)}</span><b>−${R(g.v)}</b></div>`).join('')
+      :'<p class="mut">Nenhuma sangria ou saída registrada.</p>';
+    h+=rel.ocorrencias.length?'<h2>Ocorrências e cortesias</h2>'+rel.ocorrencias.map(o=>
+      `<div class="row"><span>${esc(o.tipo)}${o.cli?' · '+esc(o.cli):''}<br><small class="mut">${esc(o.desc)}${o.cortesia?' · cortesia: '+esc(o.cortesia):''}</small></span><b>${o.valor?R(o.valor):''}</b></div>`).join('')
+      :'<p class="mut">Nenhuma ocorrência neste turno.</p>';
+    h+='</section>';
+  }
+  if(!rel&&(x.estoque||[]).length)
+    h+='<section class="card"><h2>Estoque no fechamento (registro da época)</h2>'+x.estoque.slice(0,12).map(s=>
+      `<div class="row"><span>${esc(s.n)}<br><small class="mut">usou ${f3(s.usado)} ${esc(s.u)} · ficou ${f3(s.ficou)} ${esc(s.u)}</small></span><b>${R(s.valor)}</b></div>`).join('')+'</section>';
+  if((x.alertas||[]).length)
+    h+='<section class="card"><h2>Alertas do fechamento</h2>'+x.alertas.map(a=>`<p class="err">• ${esc(a)}</p>`).join('')+'</section>';
+  return h;
 }
 </script>
 </body>
