@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Fast Checkout v123: este arquivo é GERADO por
+<!-- Fast Checkout v124: este arquivo é GERADO por
      `node build.js` a partir de src/ (template + css + js modulares, na ordem
      original). Não edite o index.html gerado; edite src/ e rode o build.
      A versão acima vem do marcador window.FC_VERSAO e acompanha o código. -->
@@ -1280,7 +1280,7 @@ document.documentElement.lang='pt-BR';
    preenchido, o formato/DDD é validado. Nenhuma chave nem formato
    de dado gravado muda: telefone continua gravado como digitado
    (a máscara é só de exibição/validação), valores continuam números. */
-window.FC_VERSAO='v123';
+window.FC_VERSAO='v124';
 var FC_VAL=(function(){
   function dig(v){return String(v==null?'':v).replace(/\D/g,'')}
   function ok(extra){var r={ok:1,erro:''};if(extra)for(var k in extra)r[k]=extra[k];return r}
@@ -1823,8 +1823,19 @@ function mgNorm(x){
   return {t:isFinite(t)&&t>=5&&t<=95?Math.round(t*10)/10:30}
 }
 function mkNorm(x){x=x&&typeof x==='object'?x:{};return {cf:x.cf===1||x.cf===true?1:0}}
-function prN(x){x=x&&typeof x==='object'?x:{};const n=Math.floor(+x.n),a=Math.floor(+x.a);return {n:isFinite(n)&&n>=1?Math.min(30,n):7,a:isFinite(a)&&a>=50?Math.min(95,a):70}}
+/* v124 (Renan, 18/12/2026): backup automático DESLIGADO por padrão e sem
+   avisos/faixas no uso normal; o sistema solicita o backup na hora do
+   fechamento de turno. CF.pr.auto=1 religa o automático (dono, nos ajustes).
+   Backups/cópias antigos e chaves não são apagados. */
+function prN(x){x=x&&typeof x==='object'?x:{};const n=Math.floor(+x.n),a=Math.floor(+x.a);return {n:isFinite(n)&&n>=1?Math.min(30,n):7,a:isFinite(a)&&a>=50?Math.min(95,a):70,auto:x.auto===1||x.auto===true?1:0}}
 const prCfg=()=>prN(CF.pr);
+const bkAutoOn=()=>prCfg().auto===1;
+/* v124: tipo de negócio (painel em Configuração do aplicativo).
+   Padrão pizzaria — único completo por enquanto; os outros ficam marcados
+   em preparação e selecionar não mexe na configuração atual. */
+const NEG_TIPOS=['pizzaria','hamburgueria','restaurante','fastfood'];
+const negNorm=x=>NEG_TIPOS.includes(x)?x:'pizzaria';
+const negTipo=()=>negNorm(CF.neg);
 /* ===== Pix com QR Code: configuração. CF.pix = {k: chave, n: nome do recebedor (até 25), c: cidade (até 15)}; só existe com chave ===== */
 const pixSan=(v,m)=>String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().toUpperCase().slice(0,m);
 function pixChave(v){
@@ -1917,6 +1928,8 @@ function fechNorm(x){
       cont,contOk:d.contOk?1:0,motoPendOk:d.motoPendOk?1:0,
       pag:d.pag===2?2:1,perdasOk:d.perdasOk?1:0,deslogarOk:d.deslogarOk?1:0,
       assumidas:lista(d.assumidas,a=>txt(a,120)||null,8),
+      bk:d.bk&&typeof d.bk==='object'&&['baixado','recusado','falhou','assumido'].includes(d.bk.st)
+        ?{st:d.bk.st,t:Math.max(0,+d.bk.t||0),por:txt(d.bk.por,40)}:null,
       criado:Math.max(0,+d.criado||0),por:txt(d.por,40)};
   }
   const hist=lista(o.hist,e=>{
@@ -1928,6 +1941,8 @@ function fechNorm(x){
       motoQ:Math.max(0,Math.floor(+e.motoQ)||0),motoTx:num(e.motoTx),backup:Math.max(0,+e.backup||0),
       sobrou:e.sobrou==null?null:num(e.sobrou),cmvDre:e.cmvDre==null?null:num(e.cmvDre),
       assumidas:lista(e.assumidas,a=>txt(a,120)||null,8),
+      bkFim:e.bkFim&&typeof e.bkFim==='object'&&['baixado','recusado','assumido'].includes(e.bkFim.st)
+        ?{st:e.bkFim.st,t:Math.max(0,+e.bkFim.t||0),por:txt(e.bkFim.por,40)}:null,
       alertas:lista(e.alertas,a=>txt(a,160)||null,12),
       estoque:lista(e.estoque,s=>s&&typeof s==='object'?{n:txt(s.n,60),u:txt(s.u,10),usado:num(s.usado),pct:s.pct==null?null:num(s.pct),ficou:num(s.ficou),valor:num(s.valor),dif:num(s.dif)}:null,120),
       canais:grupo(e.canais),pagamentos:grupo(e.pagamentos),funcionarios:grupo(e.funcionarios)};
@@ -1952,7 +1967,7 @@ function cfNorm(x){
   const g=x.sg&&typeof x.sg==='object'&&!Array.isArray(x.sg)?x.sg:{};
   const gm=g.m&&typeof g.m==='object'&&!Array.isArray(g.m)?g.m:{};
   const sgM={mo:Math.max(0,Math.floor(+gm.mo)||0),ac:Math.max(0,Math.floor(+gm.ac)||0),re:Math.max(0,Math.floor(+gm.re)||0),vl:cfNum(gm.vl,1e7)};
-  return {ch:ch.slice(0,12),tx,req:x.req?1:0,sg:{on:g.on===0||g.on===false?0:1,c:Array.isArray(g.c)?SGC.filter(k=>g.c.includes(k)):SGC.slice(),int:g.int==='normal'?'normal':'discreta',manual:String(g.manual==null?'':g.manual).slice(0,60),m:sgM},fi:fiNorm(x.fi),av:avNorm(x.av),cup:cupNorm(x.cup),maq:maqNorm(x.maq),...(fechNorm(x.fech)?{fech:fechNorm(x.fech)}:{}),...(typeof navNorm==='function'&&Object.keys(navNorm(x.nav).ocultos).length?{nav:navNorm(x.nav)}:{}),mg:mgNorm(x.mg),mt:{f:cfNum(x.mt&&x.mt.f,1e7),t:cfNum(x.mt&&x.mt.t,1e5)},...(mkNorm(x.mk).cf?{mk:{cf:1}}:{}),...(prN(x.pr).n!==7||prN(x.pr).a!==70?{pr:prN(x.pr)}:{}),...(pixN(x.pix)?{pix:pixN(x.pix)}:{}),...(drN(x.dre)?{dre:drN(x.dre)}:{}),...(opNorm(x.op)?{op:opNorm(x.op)}:{}),...(typeof rmNorm==='function'?{rm:rmNorm(x.rm)}:{}),...(typeof o1Norm==='function'&&x.o1?{o1:o1Norm(x.o1)}:{}),...(x.dev&&typeof x.dev==='object'&&x.dev.semSenha===0?{dev:{semSenha:0}}:{})}
+  return {ch:ch.slice(0,12),tx,req:x.req?1:0,sg:{on:g.on===0||g.on===false?0:1,c:Array.isArray(g.c)?SGC.filter(k=>g.c.includes(k)):SGC.slice(),int:g.int==='normal'?'normal':'discreta',manual:String(g.manual==null?'':g.manual).slice(0,60),m:sgM},fi:fiNorm(x.fi),av:avNorm(x.av),cup:cupNorm(x.cup),maq:maqNorm(x.maq),...(fechNorm(x.fech)?{fech:fechNorm(x.fech)}:{}),...(typeof navNorm==='function'&&Object.keys(navNorm(x.nav).ocultos).length?{nav:navNorm(x.nav)}:{}),mg:mgNorm(x.mg),mt:{f:cfNum(x.mt&&x.mt.f,1e7),t:cfNum(x.mt&&x.mt.t,1e5)},...(mkNorm(x.mk).cf?{mk:{cf:1}}:{}),...(prN(x.pr).n!==7||prN(x.pr).a!==70||prN(x.pr).auto?{pr:prN(x.pr)}:{}),...(pixN(x.pix)?{pix:pixN(x.pix)}:{}),...(drN(x.dre)?{dre:drN(x.dre)}:{}),...(opNorm(x.op)?{op:opNorm(x.op)}:{}),...(typeof rmNorm==='function'?{rm:rmNorm(x.rm)}:{}),...(typeof o1Norm==='function'&&x.o1?{o1:o1Norm(x.o1)}:{}),...(negNorm(x.neg)!=='pizzaria'?{neg:negNorm(x.neg)}:{}),...(x.dev&&typeof x.dev==='object'&&x.dev.semSenha===0?{dev:{semSenha:0}}:{})}
 }
 let CF=cfNorm();
 const BKIT=300000;
@@ -2292,6 +2307,12 @@ async function cpPega(t){
   return cpLs().find(c=>c.t===t)||null
 }
 async function cpAuto(nota,dia){
+  /* v124: automático desligado por padrão — nada de cópia silenciosa em
+     abertura/fechamento de caixa, ações destrutivas ou marcos. Só roda se
+     o dono religar nos ajustes (CF.pr.auto=1). Fluxos explícitos que a
+     pessoa iniciou (arquivar, restaurar, ligar makeline nova) continuam
+     chamando cpSalva direto, com tela e erro próprios. */
+  if(!bkAutoOn())return 0;
   try{const t=await cpSalva(nota);PR.cp='';PR.cpt=Date.now();if(dia)localStorage.setItem(PRD,dk());prAtu();if(S.u&&S.tab==='usuarios')draw();return t}
   catch(e){PR.cp='A cópia automática ("'+nota+'") falhou: '+prErr(e)+'. Faça o backup em arquivo agora.'}
   prAtu();if(S.u&&S.tab==='usuarios')draw();return 0
@@ -2310,7 +2331,7 @@ async function cpRest(t){
 }
 function vCps(){
   if(S.cps===undefined){cpCarrega();return '<h2>Cópias automáticas</h2><p class="mut">Carregando…</p>'}
-  return '<h2>Cópias automáticas</h2><p class="mut">Feitas sozinhas no fechamento do dia e do caixa, na abertura do dia/caixa e antes de arquivar, restaurar ou apagar registro importante. Ficam só neste navegador (as '+prCfg().n+' mais recentes, rotação automática).</p>'+(S.cps.length?S.cps.map(c=>`<div class="row"><span>${fdh(c.t)}<small class="fl" style="margin:0">${esc(c.nota||'Cópia automática')} · ${c.n} pedidos</small></span><button class="back" style="flex:none;padding:10px 14px" onclick="ask('Restaurar a cópia de ${fdh(c.t)}? Os dados atuais são trocados por ela (antes, guardo uma cópia deles).',()=>cpRest(${c.t}))">Restaurar</button></div>`).join(''):'<p class="mut">Nenhuma cópia ainda.</p>')
+  return '<h2>Cópias automáticas</h2><p class="mut">'+(bkAutoOn()?'Feitas sozinhas no fechamento do dia e do caixa, na abertura do dia/caixa e antes de arquivar, restaurar ou apagar registro importante.':'O backup automático está <b>desligado</b>: nenhuma cópia nova é feita sozinha no uso normal — o sistema solicita o backup na hora do fechamento de turno. As cópias abaixo são antigas e continuam guardadas.')+' Ficam só neste navegador (as '+prCfg().n+' mais recentes, rotação automática).</p>'+(S.cps.length?S.cps.map(c=>`<div class="row"><span>${fdh(c.t)}<small class="fl" style="margin:0">${esc(c.nota||'Cópia automática')} · ${c.n} pedidos</small></span><button class="back" style="flex:none;padding:10px 14px" onclick="ask('Restaurar a cópia de ${fdh(c.t)}? Os dados atuais são trocados por ela (antes, guardo uma cópia deles).',()=>cpRest(${c.t}))">Restaurar</button></div>`).join(''):'<p class="mut">Nenhuma cópia ainda.</p>')
 }
 /* ===== Arquivar pedidos antigos: backup automático → motivo → confirmar quantidade → arquivar → histórico ===== */
 const AQM=['Fim do dia','Organizar a tela de Pedidos','Pedidos de teste'];
@@ -3271,7 +3292,7 @@ function mkxFalta(){
 }
 function mkxAjustes(){
   if(S.tv||!S.u||!pode('mkrota'))return '';
-  return `<section class="card ed"><h2>Ajustes da Makeline</h2><label class="mkck"><input type="checkbox" ${mkCf()?'checked':''} onchange="mkCfg('cf',this.checked?1:0)"><span>Conferir os itens antes de marcar pronto</span></label><label class="fl">Tempo da pizza no forno (min)<input type="number" inputmode="numeric" min="1" max="30" value="${pxSet().est.forno}" onchange="mkCfg('fo',this.value)"></label><p class="mut">O forno avisa quando o tempo acaba, mas quem tira a pizza e avança é a pessoa.</p>${o1AjustesHtml()}</section>`
+  return `<section class="card ed"><h2>Ajustes da Makeline</h2><label class="mkck"><input type="checkbox" ${mkCf()?'checked':''} onchange="mkCfg('cf',this.checked?1:0)"><span>Conferir os itens antes de marcar pronto</span></label><label class="fl">Tempo da pizza no forno (min)<input type="number" inputmode="numeric" min="1" max="30" value="${pxSet().est.forno}" onchange="mkCfg('fo',this.value)"></label><p class="mut">O forno avisa quando o tempo acaba, mas quem tira a pizza e avança é a pessoa.</p>${o1AjustesHtml()}${typeof vNegocio==='function'?vNegocio():''}</section>`
 }
 function mkCfg(k,v){
   if(!S.u||!pode('mkrota'))return;
@@ -5486,7 +5507,7 @@ async function novoUsr(){const n=$('#un').value.trim(),l=$('#ul').value.trim().t
 function vUsr(){
   if(!S.u||S.u.r!=='dono')return '<p class="mut">Sem permissão para esta tela. Peça ao dono ou ao gerente para liberar o seu acesso em Configurações.</p>';
   const opt=sel=>Object.keys(NV).map(k=>`<option value="${k}" ${k===sel?'selected':''}>${NV[k]}</option>`).join('');
-  let h=vDev()+vPr()+vPixCfg()+vPerm()+vNavCfg()+vIdl()+vPx();
+  let h=(typeof vNegocio==='function'?vNegocio():'')+vDev()+vPr()+vPixCfg()+vPerm()+vNavCfg()+vIdl()+vPx();
   if(S.ue)h+=`<p class="${S.uk?'okc':'err'}">${esc(S.ue)}</p>`;
   h+=US.map((u,i)=>`<section class="card ed"><div class="row"><b>${esc(u.n)}</b><span class="tag ${u.a===0?'':'s1'}">${u.a===0?'Inativo':NV[u.r]}</span></div><p class="mut">Login: ${esc(u.l)}</p>${tnLeft(u.l)?`<p class="err">Entrada bloqueada até às ${hm(tnLeft(u.l))}, por senhas erradas.</p><button class="back" style="width:100%;margin:0 0 6px" onclick="usrDesb(${i})">Desbloquear a entrada</button>`:''}<label class="fl">Nível<select onchange="usrNv(${i},this.value)">${opt(u.r)}</select></label><div class="row"><input type="password" id="np${i}" placeholder="Nova senha"><button class="back" onclick="trocaSenha(${i})">Trocar senha</button></div><div class="row"><button class="back" onclick="ask('${u.a===0?'Reativar':'Desativar'} o usuário '+US[${i}].n+'?',()=>usrAtivo(${i}))">${u.a===0?'Reativar':'Desativar'}</button><button class="back" style="color:var(--red)" onclick="ask('Apagar o usuário '+US[${i}].n+'?',()=>usrDel(${i}))">Apagar</button></div></section>`).join('');
   return h+`<section class="card ed"><h2>Novo usuário</h2><label class="fl">Nome<input type="text" id="un"></label><label class="fl">Login<input type="text" id="ul" autocapitalize="none"></label><label class="fl">Senha<input type="password" id="up"></label><label class="fl">Nível<select id="ur">${opt('atendente')}</select></label><button class="go" onclick="novoUsr()">Cadastrar usuário</button></section>`+vBk();
@@ -6763,11 +6784,11 @@ async function bkSenha(){
   if(await bpHash(p1,BP.s,BP.it)!==BP.h){hist('backup','Senha do backup errada ao tentar salvar o backup',null,{agrupa:1});bkM('Senha do backup incorreta.','f');draw();return ''}
   return p1
 }
-function bkCampos(c){
+function bkCampos(c,acao){
   const pf=(id,ph,ac)=>`<input type="password" id="${id}" placeholder="${ph}" autocomplete="${ac}">`;
-  const tx=BP?(c?'Fazer backup agora':'Baixar arquivo de backup'):(c?'Criar senha e fazer backup':'Criar senha e baixar o backup');
+  const tx=BP?(c?'Baixar backup agora':'Baixar arquivo de backup'):(c?'Criar senha e baixar o backup':'Criar senha e baixar o backup');
   let h=BP?pf('bkp','Senha do backup','off'):`<p class="mut"><b>Crie a senha do backup.</b> Sem ela ninguém abre o arquivo, nem você. Anote em lugar seguro: se esquecer, não dá para restaurar.</p>${pf('bkp','Senha do backup (6 ou mais caracteres)','new-password')}${pf('bkp2','Repita a senha','new-password')}`;
-  h+=`<button class="go" onclick="bkSave()">${tx}</button>`;
+  h+=`<button class="go" onclick="${acao||'bkSave()'}">${tx}</button>`;
   if(!c){
     h+=`<button class="back" style="width:100%;margin-top:6px" onclick="bkShow()">${S.bj?'Esconder o backup':'Mostrar o backup para copiar'}</button>`;
     if(BP)h+=`<button class="back" style="width:100%;margin-top:6px" onclick="ask('Trocar a senha do backup? Os backups antigos continuam abrindo só com a senha antiga. Anote a nova senha.',bkTroca)">Trocar a senha do backup</button>`
@@ -6776,20 +6797,22 @@ function bkCampos(c){
 }
 function bkTroca(){if(!S.u||S.u.r!=='dono')return;BP=null;S.bj=null;hist('backup','Apagou a senha do backup para criar uma nova');bkM('','f');save();draw()}
 async function bkSave(){
-  if(!S.u||S.u.r!=='dono'||S.bb)return;
+  S.bkOk=0;
+  if(!S.u||S.u.r!=='dono'||S.bb)return 0;
   S.bb=1;
   try{
     let d=null;
     try{d=await claude.use('downloads')}catch(e){}
-    if(!d){bkM('Este aparelho não permite baixar o arquivo. Use "Mostrar o backup para copiar".','f');return draw()}
-    const novo=!BP,pw=await bkSenha();if(!pw)return;
+    if(!d){bkM('Este aparelho não permite baixar o arquivo. Use "Mostrar o backup para copiar".','f');draw();return 0}
+    const novo=!BP,pw=await bkSenha();if(!pw)return 0;
     const txt=await bkPack(pw);
     const nm='fastcheckout-backup-protegido-'+dk()+'-'+new Date().toTimeString().slice(0,5).replace(':','')+'.json';
-    try{await d.save({filename:nm,data:txt});BKT=Date.now();hist('backup','Baixou o arquivo de backup protegido'+(novo?' e criou a senha do backup':''));save();const de=await bkDest(txt,nm);bkM('Backup salvo.'+(novo?' A senha do backup foi criada: anote em lugar seguro, sem ela não dá para restaurar.':'')+(de.length?' Não foi possível enviar para: '+de.join('; ')+'.':''),'f');if(S.bx&&!de.length)S.bx=0;if(de.length)tAviso('Backup salvo neste aparelho, mas um destino extra falhou. Veja o detalhe na tela.');else tOk('Backup salvo.')}
+    try{await d.save({filename:nm,data:txt});S.bkOk=1;BKT=Date.now();hist('backup','Baixou o arquivo de backup protegido'+(novo?' e criou a senha do backup':''));save();const de=await bkDest(txt,nm);bkM('Backup salvo.'+(novo?' A senha do backup foi criada: anote em lugar seguro, sem ela não dá para restaurar.':'')+(de.length?' Não foi possível enviar para: '+de.join('; ')+'.':''),'f');if(S.bx&&!de.length)S.bx=0;if(de.length)tAviso('Backup salvo neste aparelho, mas um destino extra falhou. Veja o detalhe na tela.');else tOk('Backup salvo.')}
     catch(e){bkM(e&&e.code==='declined'?'Download cancelado.':'Não foi possível baixar o arquivo ('+((e&&e.code)||'erro')+'). Use "Mostrar o backup para copiar".','f')}
     draw()
   }catch(e){bkM('Não foi possível proteger o backup neste aparelho.','f');draw()}
   finally{S.bb=0}
+  return S.bkOk?1:0
 }
 async function bkShow(){
   if(!S.u||S.u.r!=='dono'||S.bb)return;
@@ -6855,10 +6878,11 @@ const prMb=b=>b==null?'—':b>=1073741824?(b/1073741824).toFixed(1).replace('.',
 function prSet(k,v){
   if(!S.u||S.u.r!=='dono')return;
   const c=prCfg(),n=Math.floor(+v);
-  if(k==='n'){if(!(isFinite(n)&&n>=1&&n<=30)){S.pm='Informe de 1 a 30 cópias.';return draw()}c.n=n}
+  if(k==='auto'){c.auto=v?1:0}
+  else if(k==='n'){if(!(isFinite(n)&&n>=1&&n<=30)){S.pm='Informe de 1 a 30 cópias.';return draw()}c.n=n}
   else{if(!(isFinite(n)&&n>=50&&n<=95)){S.pm='Informe de 50 a 95 por cento.';return draw()}c.a=n}
-  S.pm='';if(c.n===7&&c.a===70)delete CF.pr;else CF.pr=c;
-  hist('backup','Ajustou a proteção dos dados: guarda as últimas '+c.n+' cópias; alerta de espaço a partir de '+c.a+'%');
+  S.pm='';if(c.n===7&&c.a===70&&!c.auto)delete CF.pr;else CF.pr=c;
+  hist('backup','Ajustou a proteção dos dados: backup automático '+(c.auto?'LIGADO':'desligado (solicitado no fechamento)')+'; guarda as últimas '+c.n+' cópias; alerta de espaço a partir de '+c.a+'%');
   save();draw()
 }
 function vPr(){
@@ -6869,7 +6893,8 @@ function vPr(){
   return `<section class="card ed"><h2>Proteção dos dados</h2>`+
     (PR.sv?`<p class="err">A última gravação FALHOU: ${esc(PR.sv)}.</p>`:'<p class="okc">Gravação neste aparelho: funcionando.</p>')+
     (PR.cp?`<p class="err">${esc(PR.cp)}</p>`:'')+
-    `<p class="mut">Cópia automática: a cada fechamento do dia e do caixa, na abertura do dia/caixa e antes de arquivar, restaurar ou apagar registro importante — o dono não precisa lembrar. O arquivo para guardar fora do aparelho continua sendo download em 1 toque, porque o navegador não grava na pasta do dono sem permissão. Última nesta sessão: ${PR.cpt?fdh(PR.cpt):'ainda nenhuma'}.${PR.cpl?' Atenção: este aparelho não permite guardar várias cópias; só a última está guardada.':''}</p>`+
+    `<p class="mut">${c.auto?'Cópia automática LIGADA: a cada fechamento do dia e do caixa, na abertura do dia/caixa e antes de arquivar, restaurar ou apagar registro importante — o dono não precisa lembrar.':'Backup automático <b>desligado</b> (padrão desde a v124): nenhuma cópia silenciosa e nenhum aviso de backup no uso normal. O sistema <b>solicita o backup na hora do fechamento de turno</b> — baixar ou recusar fica registrado no retrato. O backup manual abaixo continua existindo para quem procurar.'} O arquivo para guardar fora do aparelho continua sendo download em 1 toque, porque o navegador não grava na pasta do dono sem permissão. Última cópia automática nesta sessão: ${PR.cpt?fdh(PR.cpt):'ainda nenhuma'}.${PR.cpl?' Atenção: este aparelho não permite guardar várias cópias; só a última está guardada.':''}</p>`+
+    `<label class="chk"><input type="checkbox" ${c.auto?'checked':''} onchange="prSet('auto',this.checked)"> Religar o backup automático e os avisos de backup (desligado = só solicita no fechamento)</label>`+
     `<label class="fl">Quantas cópias automáticas guardar (1 a 30)<input type="number" inputmode="numeric" min="1" max="30" value="${c.n}" onchange="prSet('n',this.value)"></label>`+
     `<h2 style="margin-top:14px">Espaço usado</h2>`+
     (sp?(sp.er?`<p class="err">${esc(sp.er)}</p>`:'')+`<p class="mut">Dados do app (limite estimado de ${prMb(PRL*2)}): <b>${prMb(sp.ls==null?null:sp.ls*2)}</b>${sp.ls==null?'':' · '+Math.round(sp.ls/PRL*100)+'%'}</p>${sp.ls==null?'':bar(sp.ls/PRL*100)}<p class="mut">Total deste aparelho para o app (inclui cópias e produção): <b>${prMb(sp.u)}</b>${sp.q?' de '+prMb(sp.q)+' ('+(sp.u/sp.q*100<1?'menos de 1':Math.round(sp.u/sp.q*100))+'%)':''}</p>${pc!=null&&pc>=c.a?`<p class="err">Espaço acima de ${c.a}%. Faça o backup e arquive pedidos antigos.</p>`:''}`:'<p class="mut">Medindo…</p>')+
@@ -6899,13 +6924,16 @@ function prBanner(){
   if(!S.u)return '';
   const dono=S.u.r==='dono';let h='';
   if(PR.sv)h+=`<section class="card bkb bke" role="alert"><p><b>ATENÇÃO: NÃO FOI POSSÍVEL GRAVAR OS DADOS.</b> Motivo: ${esc(PR.sv)}.</p><p>O que foi feito desde a última gravação pode ser perdido se esta página for fechada ou recarregada.${dono?' Exporte tudo agora e libere espaço.':' Avise o dono agora.'}</p><div class="nv"><button class="back" onclick="save();draw()">Tentar gravar de novo</button>${dono?`<button class="go" onclick="bkRap()">Exportar tudo agora</button>`:''}</div></section>`;
-  if(dono&&PR.cp)h+=`<section class="card bkb bke" role="alert"><p><b>${esc(PR.cp)}</b></p></section>`;
+  if(dono&&bkAutoOn()&&PR.cp)h+=`<section class="card bkb bke" role="alert"><p><b>${esc(PR.cp)}</b></p></section>`;
   const pc=prPct();
   if(dono&&pc!=null&&pc>=prCfg().a)h+=`<section class="card bkb${pc>=90?' bke':''}" role="alert"><p><b>Espaço do aparelho quase cheio (${Math.round(pc)}%).</b> Quando encher, o sistema para de gravar. Faça o backup em arquivo e arquive pedidos antigos.</p><div class="nv"><button class="back" onclick="S.tab='usuarios';draw()">Ver espaço</button><button class="go" onclick="bkRap()">Exportar tudo agora</button></div></section>`;
   return h
 }
 function bkBanner(){
   const pb=prBanner();
+  /* v124: sem faixa de backup no topo com o automático desligado; só os
+     alertas críticos de gravação/espaço (prBanner) continuam. */
+  if(!bkAutoOn())return pb;
   if(!S.u||S.u.r!=='dono'||!bkVelho())return pb;
   const d=BKT?Math.floor((Date.now()-BKT)/864e5):0;
   return pb+`<section class="card bkb" role="alert"><p><b>${BKT?'Faz '+(d<=1?'1 dia':d+' dias')+' que você não faz o backup em arquivo.':'Você ainda não fez nenhum backup em arquivo.'}</b> ${BKT?'O último foi em '+fdh(BKT)+'. ':''}Os dados ficam só neste aparelho: se o navegador for limpo, tudo se perde.</p><div class="nv"><button class="back" onclick="bkIr()">Ver o backup</button><button class="go" onclick="bkRap()">Exportar tudo agora</button></div></section>`
@@ -6948,6 +6976,7 @@ function bkAdia(){S.bkz=Date.now()+4*36e5;draw()}
 function bkIr(){S.tab='usuarios';S.arm=0;draw();const e=document.getElementById('bkcard');if(e&&e.scrollIntoView)e.scrollIntoView({block:'start'})}
 const bkHoje=()=>!!BKT&&new Date(BKT).toDateString()===new Date().toDateString();
 function bkAviso(){
+  if(!bkAutoOn())return '';
   if(bkHoje())return `<p class="okc">Backup de hoje feito às ${hm(BKT)}.</p>`+(S.bm&&S.bmk!=='r'&&/criada/.test(S.bm)?`<p class="okc">${esc(S.bm)}</p>`:'');
   const msg=S.bm&&S.bmk!=='r'&&!/salvo|criada/.test(S.bm)?`<p class="${bkCls(S.bm)}">${esc(S.bm)}</p>`:'';
   if(S.u&&S.u.r==='dono')return `<section class="card"><h2>Backup do dia</h2><p class="mut">Antes de encerrar o dia, faça o backup dos dados. Último backup: ${BKT?fdh(BKT):'nunca'}.</p>${bkCampos(1)}${msg}</section>`;
@@ -7176,6 +7205,7 @@ function fechRetrato(d){
     sobrou:pr2(V.tot-C.cmvAjustado-(typeof canDados==='function'?canDados(fechOrds(d.ini,Date.now())).T.cm+canDados(fechOrds(d.ini,Date.now())).T.tx:0)-M.tx),
     assumidas:(d.assumidas||[]).slice(0,8),
     perdas:C.perdas,difCont:C.difCont,caixaEsp:G.e,caixaCont:G.cd,motoQ:M.q,motoTx:M.tx,backup:0,
+    bkFim:d.bk&&['baixado','recusado','assumido'].includes(d.bk.st)?{st:d.bk.st,t:d.bk.t||0,por:d.bk.por||''}:null,
     alertas:fechAlertas(d,C,V,M),
     estoque:C.rows.slice(0,120).map(r=>({n:r.n,u:r.u,usado:r.uso,pct:r.pctUso,ficou:r.contado==null?r.esperado:r.contado,valor:r.valorEstoque,dif:r.dif==null?0:r.dif})),
     canais:V.canais,pagamentos:V.pagamentos,funcionarios:V.funcionarios,
@@ -7188,7 +7218,9 @@ async function fechConcluir(forcar){
   CF.fech={atual:d,hist:[retrato,...fechHist()].slice(0,60)};
   fechGrava();
   let backupT=0;
-  try{backupT=await cpSalva('Fechamento do dia de '+fcDf(d.dia));PR.cp='';PR.cpt=Date.now()}
+  /* v124: cópia automática no fechamento só se o dono religou o automático.
+     Desligado, vale a solicitação feita na tela do fechamento (d.bk). */
+  try{if(bkAutoOn()){backupT=await cpSalva('Fechamento do dia de '+fcDf(d.dia));PR.cp='';PR.cpt=Date.now()}}
   catch(e){
     if(!forcar){
       CF.fech={atual:d,hist:fechHist().filter(x=>x.id!==retrato.id)};fechGrava();
@@ -7207,13 +7239,14 @@ async function fechConcluir(forcar){
   FC={day:new Date().toDateString(),dt:d0.getTime(),fundo:'',din:'',car:'',pix:'',desp:[],ab:null,h:fcH(),ex:FC.ex?1:0};
   CF.fech={atual:null,hist:[retrato,...fechHist().filter(x=>x.id!==retrato.id)].slice(0,60)};
   S.cv={};S.fechErro='';S.fechUltimo=retrato.id;
-  hist('caixa','Fechou o dia de '+fcDf(d.dia)+': '+retrato.pedidos+' pedidos, '+R(retrato.vendas)+', CMV ajustado '+R(retrato.cmv)+(retrato.cmvPct==null?'':' ('+f3(retrato.cmvPct)+'%)')+'. '+(backupT?'Cópia automática guardada.':'Cópia automática NÃO guardada (concluído mesmo assim).'));
+  const bkTxt=retrato.bkFim?(retrato.bkFim.st==='baixado'?' Backup baixado no fechamento.':retrato.bkFim.st==='recusado'?' Backup recusado no fechamento.':' Fechou assumindo sem o backup (download falhou ou não foi feito).'):'';
+  hist('caixa','Fechou o dia de '+fcDf(d.dia)+': '+retrato.pedidos+' pedidos, '+R(retrato.vendas)+', CMV ajustado '+R(retrato.cmv)+(retrato.cmvPct==null?'':' ('+f3(retrato.cmvPct)+'%)')+'. '+(backupT?'Cópia automática guardada.':bkAutoOn()?'Cópia automática NÃO guardada (concluído mesmo assim).':'Sem cópia automática (desligado).')+bkTxt);
   fechGrava();draw();
   tOk('Dia fechado e arquivado.'+(backupT?' Backup automático guardado.':''));
 }
 function fechBaixarBackup(){
   if(S.u&&S.u.r==='dono')return bkRap();
-  tInfo('O download do arquivo de backup é do dono. A cópia automática interna já é feita sozinha no fechamento.');
+  tInfo('O download do arquivo de backup é do dono. Sem o dono, registre no fechamento que segue sem o backup — fica no retrato.');
 }
 /* --- telas --- */
 const fechEtapas=[['1','Contagem e CMV'],['2','Vendas e equipe'],['3','Motoboys'],['4','Sinais vitais']];
@@ -7286,11 +7319,11 @@ function fechEtapa4(d){
   ${r.alertas.length?'<h2>Alertas</h2>'+r.alertas.map(a=>`<p class="err">• ${esc(a)}</p>`).join(''):'<p class="okc">Sem alertas para amanhã.</p>'}
   </section>`;
   h+=fechGrafico('Canais do dia',r.canais.map(c=>[c.n,c.v]));
-  h+=`<section class="card"><h2>Backup automático</h2>
-  <p class="mut">Ao concluir, o sistema guarda sozinho uma cópia completa neste aparelho (rotação das últimas ${prCfg().n}), sem o dono precisar pedir. O arquivo para guardar fora do aparelho é download em 1 toque, protegido por senha: o navegador não grava na pasta do dono sem permissão, e recusar o download não bloqueia o fechamento.</p>
+  h+=`<section class="card"><h2>Backup do fechamento</h2>
+  <p class="mut">${bkAutoOn()?'Ao concluir, o sistema guarda sozinho uma cópia completa neste aparelho (rotação das últimas '+prCfg().n+'), sem o dono precisar pedir.':'O backup automático está desligado: ao concluir, nenhuma cópia é feita sozinha. Baixe o arquivo agora se quiser — recusar não bloqueia o fechamento.'} O arquivo para guardar fora do aparelho é download em 1 toque, protegido por senha: o navegador não grava na pasta do dono sem permissão.</p>
   <div class="nv"><button class="back" onclick="fechBaixarBackup()">Baixar backup em arquivo (1 toque)</button>
   <button class="go" onclick="fechConcluir()">Concluir fechamento do dia</button></div>
-  ${S.fechErro?`<button class="back" style="width:100%;margin-top:8px" onclick="fechConcluir(1)">Concluir mesmo sem a cópia automática</button>`:''}
+  ${S.fechErro&&bkAutoOn()?`<button class="back" style="width:100%;margin-top:8px" onclick="fechConcluir(1)">Concluir mesmo sem a cópia automática</button>`:''}
   <p class="mut">Ao concluir: retrato arquivado, conferência do caixa zerada para o próximo dia, estoque contado como inicial e valores preservados. Pedidos e relatórios continuam consultáveis.</p></section>`;
   return h;
 }
@@ -7298,7 +7331,7 @@ function fechHistorico(){
   const L=fechHist();if(!L.length)return '';
   return '<section class="card"><h2>Fechamentos do dia arquivados ('+L.length+')</h2>'
     +L.slice(0,15).map(x=>{const op=S.fechHx===x.id;
-      return `<div class="fh${op?' on':''}"><button class="fhr" onclick="S.fechHx=S.fechHx==='${x.id}'?null:'${x.id}';draw()"><span><b>${fcDf(x.dia)}</b><br><small class="mut">${x.pedidos} pedidos · CMV ${x.cmvPct==null?'—':f3(x.cmvPct)+'%'} · ${x.backup?'backup automático ✓':'sem cópia automática'}</small></span><span class="fhv"><b>${R(x.vendas)}</b></span></button>`
+      return `<div class="fh${op?' on':''}"><button class="fhr" onclick="S.fechHx=S.fechHx==='${x.id}'?null:'${x.id}';draw()"><span><b>${fcDf(x.dia)}</b><br><small class="mut">${x.pedidos} pedidos · CMV ${x.cmvPct==null?'—':f3(x.cmvPct)+'%'} · ${x.bkFim?(x.bkFim.st==='baixado'?'backup baixado ✓':x.bkFim.st==='recusado'?'backup recusado':'sem backup (assumido)'):(x.backup?'backup automático ✓':'sem cópia automática')}</small></span><span class="fhv"><b>${R(x.vendas)}</b></span></button>`
       +(op?kpi('Fechado às',fdh(x.t)+(x.por?' por '+esc(x.por):''))+kpi('Ticket médio',R(x.ticket))+kpi('CMV ajustado',R(x.cmv))+kpi('Perdas',R(x.perdas))+kpi('Diferença de contagem',R(x.difCont))
         +kpi('Caixa esperado × contado',R(x.caixaEsp)+' × '+(x.caixaCont==null?'não informado':R(x.caixaCont)))
         +kpi('Motoboys',x.motoQ+' entregas · taxas '+R(x.motoTx))
@@ -7313,7 +7346,7 @@ function vFechResumo(){
   if(!fechPode())return '';
   const d=fechAtual(),L=fechHist();
   if(d)return `<section class="card" style="border-color:var(--grn)"><h2>Fechamento do dia em andamento</h2><p class="mut">Etapa ${d.etapa} de 4 (${fechEtapas[d.etapa-1][1]}), começado por ${esc(d.por||'—')}. Pausar não perde nada.</p><button class="go" style="width:100%" onclick="S.cx='dia';draw()">Continuar o fechamento do dia</button></section>`;
-  return `<section class="card"><h2>Fechamento do dia em etapas</h2><p class="mut">Contagem com mapa do CMV, vendas e equipe, motoboys e sinais vitais — com backup automático ao concluir.${L.length?' Último: '+fcDf(L[0].dia)+', '+R(L[0].vendas)+'.':''}</p><button class="go" style="width:100%" onclick="S.cx='dia';draw()">Abrir o fechamento do dia</button></section>`;
+  return `<section class="card"><h2>Fechamento do dia em etapas</h2><p class="mut">Contagem com mapa do CMV, vendas e equipe, motoboys e sinais vitais — com solicitação de backup ao concluir.${L.length?' Último: '+fcDf(L[0].dia)+', '+R(L[0].vendas)+'.':''}</p><button class="go" style="width:100%" onclick="S.cx='dia';draw()">Abrir o fechamento do dia</button></section>`;
 }
 function vFechDia(){
   if(!fechPode())return '<p class="mut">Sem permissão. O fechamento do dia é do dono ou do gerente com acesso a Relatórios.</p>';
@@ -7381,7 +7414,7 @@ const MODULOS=[
   {id:'cupons',n:'Cupons',d:'Campanhas e usos',tab:'caixa',cx:'cup'},
   {id:'dre',n:'DRE',d:'Resultado e lucro',tab:'dre'},
   {id:'rotinas',n:'Rotinas',d:'Tarefas e avisos',tab:'rotinas'},
-  {id:'usuarios',n:'Configurações',d:'Usuários e sistema',tab:'usuarios'},
+  {id:'usuarios',n:'Configuração do aplicativo',d:'Tipo de negócio, usuários e sistema',tab:'usuarios'},
   {id:'historico',n:'Histórico',d:'Quem fez o quê',tab:'historico'}];
 const modIcone=id=>`<svg class="modic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MOD_ICONES[id]||MOD_ICONES.venda}"/></svg>`;
 function navNorm(v){
@@ -10774,6 +10807,7 @@ function foraMarcarUI(){mesaMsgUI(foraMarcar(gv('fora-item')),'Item fora do ar p
 const gestaoSecoes=[];
 function vGestao(){
   return `<div class="inih"><h2>Gestão+</h2><span class="mut">o cérebro da operação: caixa, produção, fornecedores e campanhas</span></div>`
+    +(typeof vNegocio==='function'?vNegocio():'')
     +gestaoSecoes.map(f=>{try{return f()}catch(e){return ''}}).join('');
 }
 const ehGestor=()=>!!S.u&&(S.u.r==='dono'||S.u.r==='gerente');
@@ -11291,8 +11325,61 @@ function ftPerda(){
   hist('estoque','Perda do turno: '+f3(q.valor)+' '+p.u+' de '+p.n+' ('+motivo+')');
   S.fechErro='';fechGrava();draw();tOk('Perda registrada: '+f3(q.valor)+' '+p.u+' de '+p.n+'.');
 }
+/* ===== v124: backup solicitado na hora do fechamento (Renan, 18/12/2026) =====
+   Automático desligado e sem avisos no uso normal; aqui o sistema pergunta.
+   Baixar ou recusar fica registrado no retrato (bkFim); recusar não bloqueia.
+   Se o download falhar, tenta de novo ou segue assumindo sem o backup. */
+function ftBkDecidido(d){return !!(d&&d.bk&&['baixado','recusado','assumido'].includes(d.bk.st))}
+function ftBkRegistrar(st){
+  const d=fechAtual();if(!d)return;
+  d.bk={st,t:Date.now(),por:String((S.u&&S.u.n)||'').slice(0,40)};
+  hist('backup',st==='baixado'?'Baixou o backup solicitado no fechamento de turno.'
+    :st==='recusado'?'Recusou o backup solicitado no fechamento de turno.'
+    :'Seguiu o fechamento assumindo sem o backup (download falhou ou não foi feito).');
+  S.fechErro='';fechGrava();draw();
+}
+async function ftBkBaixar(){
+  const d=fechAtual();if(!d)return;
+  if(!S.u||S.u.r!=='dono'){S.fechErro='O download do backup é do dono. Registre que segue sem o backup ou chame o dono.';return draw()}
+  const ok=await bkSave();
+  if(ok)ftBkRegistrar('baixado');
+  else{
+    d.bk={st:'falhou',t:Date.now(),por:String(S.u.n||'').slice(0,40)};
+    S.fechErro='O download do backup falhou'+(S.bm?': '+S.bm:'')+' Tente de novo ou siga assumindo sem o backup.';
+    fechGrava();draw();
+  }
+}
+function ftBkHtml(d){
+  const bk=d.bk;
+  let h='<h2>Backup do fechamento</h2>';
+  if(bk&&bk.st==='baixado')return h+`<p class="okc">Backup baixado ✓${bk.t?' às '+hm(bk.t):''}${bk.por?' por '+esc(bk.por):''}. Fica registrado no retrato do turno.</p>`;
+  if(bk&&bk.st==='recusado')return h+`<p class="mut">Backup recusado neste fechamento${bk.por?' por '+esc(bk.por):''} — fica registrado no retrato. Mudou de ideia? Dá para baixar ainda.</p>`
+    +(S.u&&S.u.r==='dono'?bkCampos(1,'ftBkBaixar()'):'');
+  if(bk&&bk.st==='assumido')return h+`<p class="mut">Fechamento seguindo sem o backup, assumido${bk.por?' por '+esc(bk.por):''} — fica registrado no retrato.</p>`
+    +(S.u&&S.u.r==='dono'?bkCampos(1,'ftBkBaixar()'):'');
+  h+=`<p class="mut">Quer baixar o backup agora? O backup automático está ${bkAutoOn()?'ligado':'desligado'} e nenhum aviso fica empurrando durante o turno — é só aqui, no fechamento, que o sistema solicita. Recusar não bloqueia o fechamento; a escolha fica registrada no retrato.</p>`;
+  if(bk&&bk.st==='falhou')h+=`<p class="err" role="alert">A última tentativa de download falhou. Tente de novo ou siga assumindo sem o backup.</p>`;
+  if(S.u&&S.u.r==='dono'){
+    h+=bkCampos(1,'ftBkBaixar()')+(S.bm&&S.bmk!=='r'?`<p class="${bkCls(S.bm)}">${esc(S.bm)}</p>`:'')
+      +`<div class="nv" style="margin-top:8px">`
+      +(bk&&bk.st==='falhou'
+        ?`<button class="back" onclick="ftBkRegistrar('assumido')">Seguir assumindo sem o backup</button>`
+        :`<button class="back" onclick="ftBkRegistrar('recusado')">Agora não</button>`)
+      +'</div>';
+  }else{
+    h+=`<p class="mut">O arquivo de backup só o dono baixa (tem dados de clientes e usuários). Chame o dono ou registre que segue sem o backup.</p>
+    <div class="nv"><button class="back" onclick="ftBkRegistrar('recusado')">Agora não — seguir sem o backup</button></div>`;
+  }
+  return h;
+}
 function ftFechar(){
   const d=fechAtual();if(!d||!fechPode())return;
+  if(!ftBkDecidido(d)){
+    S.fechErro=d.bk&&d.bk.st==='falhou'
+      ?'O download do backup falhou: tente de novo no bloco Backup do fechamento ou siga assumindo sem o backup.'
+      :'Antes de fechar, responda à solicitação de backup no bloco Backup do fechamento: baixar agora ou agora não.';
+    return draw();
+  }
   const pend=ftPendencias(d);
   if(pend.length&&!S.ftAssumir){
     S.fechErro='Falta conferir: '+pend.join(', ')+'. Termine a conferência ou marque que assume as pendências.';
@@ -11321,6 +11408,8 @@ function ftResumoLinhas(r){
   linhas.push(['Perdas',R(r.perdas)],['Caixa esperado × contado',R(r.caixaEsp)+' × '+(r.caixaCont==null?'não informado':R(r.caixaCont))],
     ['Motoboys',r.motoQ+' entregas · taxas '+R(r.motoTx)]);
   (r.canais||[]).forEach(c=>linhas.push(['Canal '+c.n,R(c.v)]));
+  if(r.bkFim)linhas.push(['Backup do fechamento',r.bkFim.st==='baixado'?'baixado'+(r.bkFim.t?' às '+hm(r.bkFim.t):'')+(r.bkFim.por?' por '+r.bkFim.por:'')
+    :r.bkFim.st==='recusado'?'recusado'+(r.bkFim.por?' por '+r.bkFim.por:''):'não baixado (assumido)'+(r.bkFim.por?' por '+r.bkFim.por:'')]);
   (r.assumidas||[]).forEach(a=>linhas.push(['Pendência assumida',a]));
   (r.alertas||[]).forEach(a=>linhas.push(['Alerta',a]));
   return linhas;
@@ -11520,11 +11609,11 @@ function ftPagina2(d,T){
   ${maqRep(T.H)}
   </details>`;
   h+=`<section class="card"><h2>Fechar o turno</h2>
-  <p class="mut">${pend.length?'Falta conferir: '+esc(pend.join(', '))+'.':'Conferência completa. Ao fechar: backup automático, retrato arquivado com resumo de 1 página, caixa zerado e estoque contado como inicial do próximo turno.'}</p>
+  <p class="mut">${pend.length?'Falta conferir: '+esc(pend.join(', '))+'.':'Conferência completa. Ao fechar: retrato arquivado com resumo de 1 página, caixa zerado e estoque contado como inicial do próximo turno.'}</p>
+  ${ftBkHtml(d)}
   ${pend.length?`<label class="chk"><input type="checkbox" ${S.ftAssumir?'checked':''} onchange="S.ftAssumir=this.checked?1:0;draw()"> Assumo fechar com estas pendências (fica registrado no retrato)</label>`:''}
   <button class="go ft-fechar" ${pend.length&&!S.ftAssumir?'disabled':''} onclick="ftFechar()">${pend.length?'FECHAR TURNO COM PENDÊNCIAS ASSUMIDAS':'FECHAR TURNO'}</button>
-  <div class="nv" style="margin-top:8px"><button class="back" onclick="ftPagina(1)">← Voltar aos números do turno</button>
-  <button class="back" onclick="fechBaixarBackup()">Baixar backup em arquivo (1 toque)</button></div></section>`;
+  <div class="nv" style="margin-top:8px"><button class="back" onclick="ftPagina(1)">← Voltar aos números do turno</button></div></section>`;
   return h;
 }
 function vFechResumo(){
@@ -11539,7 +11628,7 @@ function vFechDia(){
   let h='<section class="card"><h2>Fechamento de turno guiado</h2>';
   if(!d){
     const ultimo=fechHist().find(x=>x.id===S.fechUltimo);
-    h+=`<p class="mut"><b>Página 1:</b> o turno em números — veredito simples, vendas por hora, canais, pagamento, termômetro do CMV e auto-auditoria contra a DRE. <b>Página 2:</b> conferência guiada — contar o caixa, conferir motoboys e entregas, contar os insumos, registrar as perdas — com o gráfico do total ideal × real, a comparação do CMV do turno e a tabela por ingrediente com sugestões. Ao fechar, o backup é automático, o retrato fica arquivado com resumo de 1 página e o turno zera para o próximo.</p>
+    h+=`<p class="mut"><b>Página 1:</b> o turno em números — veredito simples, vendas por hora, canais, pagamento, termômetro do CMV e auto-auditoria contra a DRE. <b>Página 2:</b> conferência guiada — contar o caixa, conferir motoboys e entregas, contar os insumos, registrar as perdas — com o gráfico do total ideal × real, a comparação do CMV do turno e a tabela por ingrediente com sugestões. Ao fechar, o sistema solicita o backup (baixar ou recusar, registrado no retrato) e o retrato fica arquivado com resumo de 1 página e o turno zera para o próximo.</p>
     <button class="go" style="width:100%" onclick="ftComecar()">Começar o fechamento do turno</button></section>`;
     if(ultimo)h+=`<section class="card" style="border-color:var(--grn)"><h2>Turno fechado ✓ — resumo de 1 página</h2>
       ${ftResumoLinhas(ultimo).map(l=>`<div class="row"><span>${esc(l[0])}</span><b>${esc(l[1])}</b></div>`).join('')}
@@ -11655,7 +11744,10 @@ function vEquipe(){
    estações por categoria, tempo de preparo por categoria, limiares de
    urgência por tipo de pedido, som por urgência, receitas por item e
    capacidade da linha. Código de entrega em o.cd/o.cdc (opcionais). */
-const O1_SET_PADRAO={Pizzas:'Forno','Promoções':'Forno',Acompanhamentos:'Chapa/Fritura',Bebidas:'Expedição',Sobremesas:'Expedição',Outros:'Montagem'};
+/* padrão = pizzaria (v124): estações Montagem/Forno/Expedição, sem
+   Chapa/Fritura empurrando na tela. Tipo de negócio só pré-configura:
+   as estações configuráveis da v122 continuam editáveis. */
+const O1_SET_PADRAO={Pizzas:'Forno','Promoções':'Forno',Acompanhamentos:'Forno',Bebidas:'Expedição',Sobremesas:'Expedição',Outros:'Montagem'};
 const O1_TMP_PADRAO={Pizzas:14,'Promoções':14,Acompanhamentos:8,Bebidas:1,Sobremesas:2,Outros:6};
 function o1Norm(x){
   x=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
@@ -11899,6 +11991,55 @@ function o1CfgReceitas(txt){
   if(!S.u||!pode('mkrota'))return;const rec={};
   String(txt||'').split('\n').forEach(l=>{const i=l.indexOf('=');if(i>0){const k=l.slice(0,i).trim(),v=l.slice(i+1).trim();if(k&&v)rec[k]=v}});
   o1Set({rec});hist('rotinas','Atualizou o modo de preparo dos itens da makeline');draw();
+}
+/* ===== v124: Configuração do aplicativo — tipo de negócio =====
+   Pedido do Renan (18/12/2026): painel por tipo de negócio (pizzaria,
+   hamburgueria, restaurante, fast food) que configura a makeline conforme
+   a escolha. Por enquanto só PIZZARIA está completa; os outros aparecem
+   como opção marcados "em preparação" e selecionar mantém a configuração
+   atual e avisa — nada quebra, nenhum dado se perde. O tipo só
+   pré-configura: estações/tempos configuráveis da v122 continuam editáveis
+   depois, e receitas/limiares/capacidade/som são preservados ao trocar. */
+const NEG_INFO={
+  pizzaria:{n:'Pizzaria',pronto:1,d:'Estações Montagem, Forno e Expedição. Pizzas, promoções e acompanhamentos vão para o forno; bebidas e sobremesas para a expedição. Sem chapa/fritura na tela.'},
+  hamburgueria:{n:'Hamburgueria',pronto:0,d:'Chapa, fritura e montagem de lanches — em preparação.'},
+  restaurante:{n:'Restaurante',pronto:0,d:'Cozinha por praças e mesas — em preparação.'},
+  fastfood:{n:'Fast food',pronto:0,d:'Linha rápida de montagem e expedição — em preparação.'}
+};
+const NEG_PIZZA_EST={Pizzas:'Forno','Promoções':'Forno',Acompanhamentos:'Forno',Bebidas:'Expedição',Sobremesas:'Expedição',Outros:'Montagem'};
+const NEG_PIZZA_TMP={Pizzas:14,'Promoções':14,Acompanhamentos:8,Bebidas:1,Sobremesas:2,Outros:6};
+const negPode=()=>!!S.u&&(S.u.r==='dono'||pode('mkrota'));
+function negAplicar(tipo){
+  if(!negPode()||!NEG_TIPOS.includes(tipo))return;
+  const antes=negTipo();
+  CF.neg=tipo;
+  if(tipo==='pizzaria'){
+    /* pré-configura estações/tempos de pizzaria, preservando o resto da
+       configuração da makeline e todos os dados */
+    const c=o1Cfg();
+    o1Set({...c,est:{...c.est,...NEG_PIZZA_EST},tmp:{...c.tmp,...NEG_PIZZA_TMP}});
+    hist('rotinas','Tipo de negócio: pizzaria — makeline pré-configurada (Montagem, Forno, Expedição).');
+    save();draw();
+    tOk('Pizzaria aplicada: makeline com Montagem, Forno e Expedição, sem chapa/fritura. Estações e tempos continuam editáveis nos Ajustes da Makeline.');
+  }else{
+    save();draw();
+    hist('rotinas','Tipo de negócio selecionado: '+NEG_INFO[tipo].n+' (em preparação — configuração atual mantida).');
+    save();
+    tAviso(NEG_INFO[tipo].n+' está em preparação: a configuração atual da makeline foi mantida, nada foi alterado. Quando ficar pronta, ela pré-configura as estações desse tipo.');
+  }
+  if(antes!==tipo)S.negMsg='';
+}
+function vNegocio(){
+  const atual=negTipo(),podeMudar=negPode();
+  const op=t=>{
+    const i=NEG_INFO[t],sel=atual===t;
+    return `<button type="button" class="back" style="width:100%;margin-bottom:6px;text-align:left;${sel?'border-color:var(--grn);font-weight:700':''}" ${podeMudar?`onclick="negAplicar('${t}')"`:'disabled'} aria-pressed="${sel}">${sel?'✓ ':''}${i.n}${i.pronto?'':' · em preparação'}<br><small class="mut">${i.d}</small></button>`;
+  };
+  return `<section class="card ed"><h2>Configuração do aplicativo</h2>
+  <p class="mut">Tipo de negócio: <b>${NEG_INFO[atual].n}</b>${NEG_INFO[atual].pronto?'':' (em preparação — valendo a configuração atual da makeline)'}. O tipo pré-configura a makeline; estações e tempos continuam editáveis depois nos Ajustes da Makeline, e trocar de tipo não apaga pedidos, cardápio, estoque nem configurações.</p>
+  ${NEG_TIPOS.map(op).join('')}
+  ${podeMudar?'':'<p class="mut">Só o dono ou quem tem acesso à rota da makeline muda o tipo de negócio.</p>'}
+  </section>`;
 }
 </script>
 </body>
