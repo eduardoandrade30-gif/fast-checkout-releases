@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Fast Checkout v121: este arquivo é GERADO por
+<!-- Fast Checkout v122: este arquivo é GERADO por
      `node build.js` a partir de src/ (template + css + js modulares, na ordem
      original). Não edite o index.html gerado; edite src/ e rode o build.
      A versão acima vem do marcador window.FC_VERSAO e acompanha o código. -->
@@ -1000,6 +1000,16 @@ section.card select{min-height:44px}
 details.ft-grad{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:var(--card)}
 details.ft-grad summary{font-weight:900;cursor:pointer;min-height:44px;display:flex;align-items:center}
 @media(max-width:560px){.ft-ir{grid-template-columns:1fr}.ft-linha span{flex-basis:44px}}
+/* v122 onda 1 makeline/despacho */
+.o1grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.o1chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 10px;font-size:15px;color:inherit}
+.o1chip small{display:block;opacity:.75;font-size:12px}
+.o1chip.urg{border-color:#e5484d;background:rgba(229,72,77,.18)}
+.o1chip.btn{cursor:pointer;text-align:left;min-height:44px}
+.o1prev{font-weight:700;color:#f2b705}
+.o1seg{display:block;color:#f2b705;font-size:13px;font-weight:600}
+.o1recbtn{background:none;border:1px solid currentColor;border-radius:8px;color:inherit;padding:4px 10px;margin:4px 0;min-height:36px;cursor:pointer}
+.o1receita{display:block;background:rgba(242,183,5,.14);border-radius:8px;padding:8px;margin:4px 0;white-space:pre-wrap}
 </style>
 <style id="fc-v101-css">
 /* ===== Fase 8 (v101): acessibilidade completa =====
@@ -1197,7 +1207,7 @@ document.documentElement.lang='pt-BR';
    preenchido, o formato/DDD é validado. Nenhuma chave nem formato
    de dado gravado muda: telefone continua gravado como digitado
    (a máscara é só de exibição/validação), valores continuam números. */
-window.FC_VERSAO='v121';
+window.FC_VERSAO='v122';
 var FC_VAL=(function(){
   function dig(v){return String(v==null?'':v).replace(/\D/g,'')}
   function ok(extra){var r={ok:1,erro:''};if(extra)for(var k in extra)r[k]=extra[k];return r}
@@ -1869,7 +1879,7 @@ function cfNorm(x){
   const g=x.sg&&typeof x.sg==='object'&&!Array.isArray(x.sg)?x.sg:{};
   const gm=g.m&&typeof g.m==='object'&&!Array.isArray(g.m)?g.m:{};
   const sgM={mo:Math.max(0,Math.floor(+gm.mo)||0),ac:Math.max(0,Math.floor(+gm.ac)||0),re:Math.max(0,Math.floor(+gm.re)||0),vl:cfNum(gm.vl,1e7)};
-  return {ch:ch.slice(0,12),tx,req:x.req?1:0,sg:{on:g.on===0||g.on===false?0:1,c:Array.isArray(g.c)?SGC.filter(k=>g.c.includes(k)):SGC.slice(),int:g.int==='normal'?'normal':'discreta',manual:String(g.manual==null?'':g.manual).slice(0,60),m:sgM},fi:fiNorm(x.fi),av:avNorm(x.av),cup:cupNorm(x.cup),maq:maqNorm(x.maq),...(fechNorm(x.fech)?{fech:fechNorm(x.fech)}:{}),...(typeof navNorm==='function'&&Object.keys(navNorm(x.nav).ocultos).length?{nav:navNorm(x.nav)}:{}),mg:mgNorm(x.mg),mt:{f:cfNum(x.mt&&x.mt.f,1e7),t:cfNum(x.mt&&x.mt.t,1e5)},...(mkNorm(x.mk).cf?{mk:{cf:1}}:{}),...(prN(x.pr).n!==7||prN(x.pr).a!==70?{pr:prN(x.pr)}:{}),...(pixN(x.pix)?{pix:pixN(x.pix)}:{}),...(drN(x.dre)?{dre:drN(x.dre)}:{}),...(opNorm(x.op)?{op:opNorm(x.op)}:{}),...(typeof rmNorm==='function'?{rm:rmNorm(x.rm)}:{}),...(x.dev&&typeof x.dev==='object'&&x.dev.semSenha===0?{dev:{semSenha:0}}:{})}
+  return {ch:ch.slice(0,12),tx,req:x.req?1:0,sg:{on:g.on===0||g.on===false?0:1,c:Array.isArray(g.c)?SGC.filter(k=>g.c.includes(k)):SGC.slice(),int:g.int==='normal'?'normal':'discreta',manual:String(g.manual==null?'':g.manual).slice(0,60),m:sgM},fi:fiNorm(x.fi),av:avNorm(x.av),cup:cupNorm(x.cup),maq:maqNorm(x.maq),...(fechNorm(x.fech)?{fech:fechNorm(x.fech)}:{}),...(typeof navNorm==='function'&&Object.keys(navNorm(x.nav).ocultos).length?{nav:navNorm(x.nav)}:{}),mg:mgNorm(x.mg),mt:{f:cfNum(x.mt&&x.mt.f,1e7),t:cfNum(x.mt&&x.mt.t,1e5)},...(mkNorm(x.mk).cf?{mk:{cf:1}}:{}),...(prN(x.pr).n!==7||prN(x.pr).a!==70?{pr:prN(x.pr)}:{}),...(pixN(x.pix)?{pix:pixN(x.pix)}:{}),...(drN(x.dre)?{dre:drN(x.dre)}:{}),...(opNorm(x.op)?{op:opNorm(x.op)}:{}),...(typeof rmNorm==='function'?{rm:rmNorm(x.rm)}:{}),...(typeof o1Norm==='function'&&x.o1?{o1:o1Norm(x.o1)}:{}),...(x.dev&&typeof x.dev==='object'&&x.dev.semSenha===0?{dev:{semSenha:0}}:{})}
 }
 let CF=cfNorm();
 const BKIT=300000;
@@ -2268,9 +2278,10 @@ function vOperacao(){
   const fila=S.orders.filter(o=>o&&!o.cx&&!o.ar&&o.st===0).length,prz=prazoTxt(S.type),o=opCfg();
   const faltaGratis=S.type==='Entrega'&&o.gratis>0&&!taxaGratis()?Math.round((o.gratis-baseEntrega())*100)/100:0;
   const faltaMin=S.type==='Entrega'&&o.min>0&&baseEntrega()<o.min?Math.round((o.min-baseEntrega())*100)/100:0;
-  if(!prz&&!faltaGratis&&!faltaMin&&!taxaGratis())return '';
+  if(!prz&&!faltaGratis&&!faltaMin&&!taxaGratis()&&!fila)return '';
   return '<section class="card op-strip" aria-label="Prazo e regras da entrega">'
     +(prz?'<span><b>Prazo prometido:</b> '+esc(prz)+' <span class="mut">· '+fila+' pedido'+(fila===1?'':'s')+' em preparo agora</span></span>':'')
+    +(typeof o1Previsao==='function'?'<span><b>Previsão pela fila:</b> pronto em ~'+o1Previsao(null).min+' min</span>':'')
     +(taxaGratis()?'<span class="okc"><b>Entrega grátis</b> neste pedido.</span>':'')
     +(faltaGratis>0?'<span>Faltam <b>'+R(faltaGratis)+'</b> em itens para a entrega sair grátis.</span>':'')
     +(faltaMin>0?'<span class="low">Pedido mínimo para entrega: <b>'+R(o.min)+'</b> — faltam <b>'+R(faltaMin)+'</b>.</span>':'')
@@ -3116,7 +3127,9 @@ function mkxTick(){
   const n=Date.now();
   document.querySelectorAll('.mkx[data-tx]').forEach(c=>{const g=c.querySelector('.mkr');if(g)g.textContent=mkSeg(Math.max(0,n-(+c.getAttribute('data-tx')||n)))});
   document.querySelectorAll('.mkfo[data-tf]').forEach(e=>{const r=+e.getAttribute('data-est')-(n-(+e.getAttribute('data-tf')));e.textContent=mkxFoTx(r);e.classList.toggle('fo0',r<=0);const k=e.getAttribute('data-tf');if(r<=0){if(!MKFO.has(k)){MKFO.add(k);mkBip();tAviso('Pizza pronta para tirar do forno.')}}else MKFO.delete(k)});
-  const sg=pxFila(n).map(x=>x.t.id+x.p.nivel).join();
+  const fl2=pxFila(n),sg=fl2.map(x=>x.t.id+x.p.nivel).join();
+  const urg=fl2.filter(x=>x.p.nivel==='urgente').map(x=>x.t.id).join();
+  if(S.mxu!==undefined&&urg&&urg!==S.mxu)o1BipUrgente();S.mxu=urg;
   if(S.mxs!==undefined&&S.mxs!==sg&&!document.querySelector('.ov'))draw();
   S.mxs=sg
 }
@@ -3185,7 +3198,7 @@ function mkxFalta(){
 }
 function mkxAjustes(){
   if(S.tv||!S.u||!pode('mkrota'))return '';
-  return `<section class="card ed"><h2>Ajustes da Makeline</h2><label class="mkck"><input type="checkbox" ${mkCf()?'checked':''} onchange="mkCfg('cf',this.checked?1:0)"><span>Conferir os itens antes de marcar pronto</span></label><label class="fl">Tempo da pizza no forno (min)<input type="number" inputmode="numeric" min="1" max="30" value="${pxSet().est.forno}" onchange="mkCfg('fo',this.value)"></label><p class="mut">O forno avisa quando o tempo acaba, mas quem tira a pizza e avança é a pessoa.</p></section>`
+  return `<section class="card ed"><h2>Ajustes da Makeline</h2><label class="mkck"><input type="checkbox" ${mkCf()?'checked':''} onchange="mkCfg('cf',this.checked?1:0)"><span>Conferir os itens antes de marcar pronto</span></label><label class="fl">Tempo da pizza no forno (min)<input type="number" inputmode="numeric" min="1" max="30" value="${pxSet().est.forno}" onchange="mkCfg('fo',this.value)"></label><p class="mut">O forno avisa quando o tempo acaba, mas quem tira a pizza e avança é a pessoa.</p>${o1AjustesHtml()}</section>`
 }
 function mkCfg(k,v){
   if(!S.u||!pode('mkrota'))return;
@@ -3215,8 +3228,8 @@ function vEtp(){
   return h
 }
 function vMkx(){
-  const now=Date.now(),est=S.mke==='pz'||S.mke==='ex'?S.mke:'tudo',ty={'Entrega':'ENTREGA','Retirar':'RETIRADA','No local':'NO LOCAL'};
-  const vis=(o,t)=>est==='tudo'||(est==='pz')===mkxIsPz(mkxIt(o,t));
+  const now=Date.now(),est=S.mke||'tudo',ty={'Entrega':'ENTREGA','Retirar':'RETIRADA','No local':'NO LOCAL'};
+  const vis=(o,t)=>est==='tudo'||o1Setor(t.cat)===est;
   const fila=pxFila(now),pri=new Map();
   fila.forEach(x=>{const a=pri.get(x.o.n);if(!a)pri.set(x.o.n,{o:x.o,p:x.p});else if(PXR[x.p.nivel]>PXR[a.p.nivel]){a.p=x.p}else if(x.p.nivel===a.p.nivel&&x.p.prazo<a.p.prazo)a.p=x.p});
   const filaV=fila.filter(x=>vis(x.o,x.t));
@@ -3230,18 +3243,20 @@ function vMkx(){
       (p&&p.nivel!=='normal'?`<div class="mkxt"><span class="mkpr ${n}">${nvl[n]}${p.motivos.length?': '+esc(p.motivos.join(', ')):''}</span></div>`:'')+
       (al.length?`<div class="mkal">⚠ ALERGIA: ${al.map(esc).join(' · ')}</div>`:'')+
       mkNomeHtml(o,ms)+(o.oc&&!al.includes(String(o.oc).trim())?`<p class="obx"><b>Cliente:</b> ${esc(o.oc)}</p>`:'')+(o.ob&&!al.includes(String(o.ob).trim())?`<p class="obx"><b>Obs. do pedido:</b> ${esc(o.ob)}</p>`:'')+
-      mkItensHtml(o.items.filter(i=>est==='tudo'||(est==='pz')===mkxIsPz(i)),mkxIsPz,i=>{
+      `<div class="mkxt"><span class="o1prev">⏱ ${o1PrevisaoTxt(o,now)}</span></div>`+
+      mkItensHtml(o.items.filter(i=>est==='tudo'||o1Setor(i.cat||(mkxIsPz(i)?'Pizzas':'Outros'))===est),mkxIsPz,i=>{
         const it=ts.filter(t=>t.iid&&t.iid===i.iid);
-        return `<li class="${mkxIsPz(i)?'mkp':'mko'}"><b>${i.q}×</b> ${esc(i.name)}${i.ob&&!al.includes(String(i.ob).trim())?`<span class="ob">Obs: ${esc(i.ob)}</span>`:''}${it.map((t,k)=>mkxTarefa(t,k,it.length,now)).join('')}</li>`})+
+        return `<li class="${mkxIsPz(i)?'mkp':'mko'}"><b>${i.q}×</b> ${esc(i.name)}${i.ob&&!al.includes(String(i.ob).trim())?`<span class="ob">Obs: ${esc(i.ob)}</span>`:''}${o1ReceitaHtml(i)}${it.map((t,k)=>mkxTarefa(t,k,it.length,now)+(o1Segurado(o,t,now)?`<span class="o1seg">segurar até ${hm(o1SegurarAte(o,t))} p/ terminar junto</span>`:'')).join('')}</li>`})+
       `<button class="go mkb" onclick="mkPr(${o.n})">Pronto</button></section>`
   };
   /* "Produzir agora": o que ainda não entrou no forno, somado por sabor e tamanho */
   const fa=filaV.filter(x=>(x.t.stage==='recebido'||x.t.stage==='montagem')&&x.t.status!=='pausado'&&mkxIsPz(mkxIt(x.o,x.t))),gr=pxGrupos(fa).filter(g=>g.agrup),bolas={};
   fa.forEach(x=>{const pz=pxPz(mkxIt(x.o,x.t));if(pz&&pz.tam>=0)bolas[pz.tam]=(bolas[pz.tam]||0)+1});
   const resumo=gr.length?`<div class="mkz"><b>Produzir agora</b><br>${gr.map(g=>g.itens.length+'× '+esc(g.nome)).join(' · ')}<br><span class="mut">Bolas de massa: ${Object.keys(bolas).sort().map(k=>bolas[k]+' '+SZ[k]).join(' · ')||'—'}</span></div>`:'';
-  const fl=(k,t)=>`<button class="${est===k?'on':''}" onclick="mkxEs('${k}')">${t}</button>`;
+  const setores=[...new Set(Object.values(o1Cfg().est))];
+  const fl=(k,t)=>`<button class="${est===k?'on':''}" onclick="mkxEs('${esc(k)}')">${esc(t)}</button>`;
   return `<div class="mkh"><h2>Makeline</h2><span class="mut">${ord.length+prontos.length} pedido${ord.length+prontos.length===1?'':'s'} · ${np} pizza${np===1?'':'s'}</span>${mkSomBtn()}<button class="back" onclick="${S.tv?'tvOff()':'tvOn()'}">${S.tv?'Sair do modo TV':'Modo TV'}</button></div>`+
-    `<div class="mkf">${fl('tudo','Tudo')}${fl('pz','Pizzas')}${fl('ex','Extras')}</div>`+mkxFalta()+resumo+
+    `<div class="mkf">${fl('tudo','Tudo')}${setores.map(s=>fl(s,s)).join('')}</div>`+mkxFalta()+o1AllDayHtml(filaV)+resumo+o1ProntosHtml(now)+
     (ord.length+prontos.length?`<div class="mkg">${ord.map(x=>card(x.o,x.p)).join('')}${prontos.map(o=>card(o,null)).join('')}</div>`:'<p class="mut">Nenhum pedido em preparo'+(est==='tudo'?'':' nesta estação')+'.</p>')+mkxAjustes()
 }
 function vMk(){
@@ -4549,6 +4564,7 @@ function vitTela(ag){
   h+=`<section class="card"><h2>Pizzas por hora — linha da cozinha</h2><p class="mut">Produção da loja/cozinha como um todo (são vários na linha), não de um funcionário. O tempo de preparo é o da makeline, logo acima.</p>`
     +(pzH.size?bars([...pzH.entries()].sort((a,b)=>a[0]-b[0]).map(([hh,q])=>[hh+'h',q]),v=>f3(v)+' pizzas')
       :`<p class="mut">Nenhuma pizza vendida hoje ainda.</p>`)+`</section>`;
+  h+=(typeof o1VitHtml==='function'?o1VitHtml():'');
   /* entrega */
   const wt=E.avg==null||!me?null:E.avg>me?2:E.avg>me*.75?1:0;
   h+=`<section class="card vt"><h2>Tempo de entrega</h2><p class="mut">Do pedido até chegar ao cliente, nas entregas de hoje que já foram concluídas.${me?` Meta: ${f3(me)} min.`:''}</p>`+(E.q
@@ -6874,7 +6890,7 @@ function despachar(){
   if(prep.semTel.length){tErro('Pedido de entrega precisa do telefone do cliente para despachar: falta no '+prep.semTel.map(n=>'#'+n).join(', ')+'. Cadastre o telefone do cliente e tente de novo.');return}
   const rid=rnd();
   const dd=[];
-  S.orders.forEach(o=>{if(ids.includes(o.n)&&o.st===1&&!o.ts&&!o.cx){o.mb=mb;o.ts=Date.now();o.rt=rid;if(prep.prev[o.n]!=null)o.previsaoMin=prep.prev[o.n];dd.push(o.n)}});
+  S.orders.forEach(o=>{if(ids.includes(o.n)&&o.st===1&&!o.ts&&!o.cx){o.mb=mb;o.ts=Date.now();o.rt=rid;if(typeof o1Codigo==='function')o1Codigo(o);if(prep.prev[o.n]!=null)o.previsaoMin=prep.prev[o.n];dd.push(o.n)}});
   dd.sort((a,b)=>a-b);
   if(dd.length)hist('pedido','Despachou '+(dd.length===1?'o pedido #':'os pedidos #')+dd.join(', #')+' com '+mb);
   S.dsp=[];save();draw();if(dd.length)tInfo('Despachado com '+mb+'. Agora toque em Avisar cliente no WhatsApp em cada pedido.')
@@ -7525,9 +7541,9 @@ function vDsp(){
   h+=vDspConfig(ag,rt,sel);
   if(typeof requestAnimationFrame!=='undefined')requestAnimationFrame(()=>dspRelogioIniciar());
   h+='<details class="dsp-mais"><summary><b>Mais detalhes do despacho</b> <span class="mut">sugestões, rota detalhada, listas completas, em preparo e entregues</span></summary>';
-  h+=vSug(ag)+vEsp(ag,pr)+vRotaMotoboy(ag,rt,sel);
+  h+=(typeof o1RotaHtml==='function'?o1RotaHtml():'')+vSug(ag)+vEsp(ag,pr)+vRotaMotoboy(ag,rt,sel);
   h+='<h2>Aguardando despacho</h2>'+(ag.length?ag.map(cardAg).join(''):'<p class="mut">Nenhum pedido pronto esperando motoboy.</p>');
-  h+='<h2>Em rota</h2>'+(rt.length?Object.entries(ocup).map(([m,L])=>{const mm=mnt(Math.min(...L.map(o=>o.ts)));return `<section class="card"><div class="row"><b>${esc(m)}</b><span class="tag ${mm>META?'sx':mm>META*.75?'s0':'s1'}">${mi(mm)} em rota</span></div>`+L.map(o=>`<div class="row"><span>#${o.n} <b>${esc(o.ref||'Cliente')}</b>, ${esc(o.bairro||'')}</span><button class="back" onclick="ask('Marcar o pedido #${o.n} como entregue?',()=>av(${o.n}))">Entregue</button></div>${avisoBotao(o)}`).join('')+'</section>'}).join(''):'<p class="mut">Nenhum pedido em rota.</p>');
+  h+='<h2>Em rota</h2>'+(rt.length?Object.entries(ocup).map(([m,L])=>{const mm=mnt(Math.min(...L.map(o=>o.ts)));return `<section class="card"><div class="row"><b>${esc(m)}</b><span class="tag ${mm>META?'sx':mm>META*.75?'s0':'s1'}">${mi(mm)} em rota</span></div>`+L.map(o=>`<div class="row"><span>#${o.n} <b>${esc(o.ref||'Cliente')}</b>, ${esc(o.bairro||'')}</span><button class="back" onclick="o1Entregar(${o.n})">Entregue</button></div>${avisoBotao(o)}`).join('')+'</section>'}).join(''):'<p class="mut">Nenhum pedido em rota.</p>');
   if(pr.length)h+='<h2>Em preparo</h2><section class="card">'+pr.slice(0,8).map(o=>`<div class="row"><span>#${o.n} ${esc(o.bairro||'')}</span><span class="mut">há ${mi(mnt(mkT0(o)))}</span></div>`).join('')+'</section>';
   if(ok.length)h+='<h2>Entregues hoje</h2><section class="card">'+ok.map(o=>`<div class="row"><span>#${o.n} ${esc(o.bairro||'')}, ${esc(o.mb||'sem motoboy')}</span><b>${mi(Math.round((o.te-o.t)/6e4))}</b></div>`).join('')+'</section>';
   return h+'</details>';
@@ -7658,7 +7674,7 @@ function draw(){
   const n=S.orders.filter(o=>!o.ar&&!o.cx&&o.st<2).length;
   $('nav button[data-t="pedidos"]').textContent='Pedidos'+(n?' ('+n+')':'');
   const nm=S.orders.filter(o=>!o.ar&&!o.cx&&o.st===0&&agLib(o)).length;$('nav button[data-t="makeline"]').textContent='Makeline'+(nm?' ('+nm+')':'');$('nav button[data-t="venda"]').textContent=S.ed?'Editando #'+S.ed:'Venda';
-  $('#lbl').innerHTML=S.imp?vImp():S.rpp?vRpPrint():S.pxq?vPixq():S.bx?vBx():S.mkc?vMkc():S.mkr?vMkr():S.mki?vMki():S.cup?vCup(S.cup):S.aq?vAq():S.cn?vCan(S.cn):S.pgr?vPgr(S.pgr):S.dl?vDlg():S.eb?vEb():S.el?vEtl(S.el):S.lb?vLbl(S.lb):'';
+  $('#lbl').innerHTML=S.imp?vImp():S.rpp?vRpPrint():S.pxq?vPixq():S.bx?vBx():S.o1ent?vO1Entrega():S.mkc?vMkc():S.mkr?vMkr():S.mki?vMki():S.cup?vCup(S.cup):S.aq?vAq():S.cn?vCan(S.cn):S.pgr?vPgr(S.pgr):S.dl?vDlg():S.eb?vEb():S.el?vEtl(S.el):S.lb?vLbl(S.lb):'';
   $('nav button[data-t="rotinas"]').textContent='Rotinas'+(nAl()?' ('+nAl()+')':'');
   $('nav button[data-t="despacho"]').textContent='Despacho'+(nDsp()?' ('+nDsp()+')':'');
   $('nav button[data-t="estoque"]').textContent='Estoque'+(nVal()?' ('+nVal()+')':'');navGr();
@@ -8217,6 +8233,7 @@ function avisoMsg(o){
     .split('{acompanhamento}').join(link);
   /* modelo antigo do dono, sem a variável nova: o link entra no fim */
   if(!modelo.includes('{acompanhamento}'))msg+='\nAcompanhe a previsão de chegada aqui: '+link;
+  if(typeof o1Codigo==='function')msg+='\nSeu código de entrega é '+o1Codigo(o)+': diga os 4 dígitos ao motoboy para confirmar o recebimento.';
   return msg;
 }
 /* previsão acumulada por parada (rota viária se calculada, senão estimativa) */
@@ -9419,6 +9436,7 @@ const FC_MOTOBOY=(()=>{
           troco:pgTroco(o)||0,
           pago:o.pg!==0,
           previsaoMin:conhecido?Math.max(5,Math.round(soma)):(o.previsaoMin||null),
+          cdH:(typeof o1Codigo==='function'?[...o1Codigo(o)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7):null),
           coord:p.coord?[Math.round(p.coord.lat*10000)/10000,Math.round(p.coord.lng*10000)/10000]:null};
       })};
   }
@@ -9440,7 +9458,7 @@ const FC_MOTOBOY=(()=>{
     (dados.paradas||[]).forEach((p,i)=>{
       const e=(estado||{})[p.n]||{};
       const partes=[];
-      if(e.entregue){partes.push('entregue');entregues++}
+      if(e.entregue){partes.push('entregue'+(e.codigoOk?' (código conferido)':e.codigoExcecao?' (SEM código — exceção)':''));entregues++}
       else if(e.chegou)partes.push('cheguei, aguardando');
       else partes.push('ainda não entregue');
       if(p.receber>0){
@@ -9863,7 +9881,7 @@ function vDspGps(o,ag,rt,sel){
 function confExpedicao(o){
   const itens=(o.items||[]).map(i=>i.q+'× '+i.name+(FC_MOTOBOY.ehBebida(i)?' (bebida gelada)':''));
   const receber=o.pg===0?'Cobrar '+R(o.total)+(pgTroco(o)?' · troco para '+R(o.paid):''):'Já pago — não cobrar';
-  return itens.concat([receber,'Etiqueta com nome e endereço conferidos']);
+  return itens.concat([receber,'Etiqueta com nome e endereço conferidos','Código de entrega do cliente: '+(typeof o1Codigo==='function'?o1Codigo(o):'—')+' (vai no aviso do WhatsApp)']);
 }
 function vDspPainelPedido(ag,rt,sel){
   const o=[...ag,...rt].find(x=>x.n===S.dspPin);
@@ -9902,7 +9920,7 @@ function vDspPainelPedido(ag,rt,sel){
     +dspIcone('gps')+' Informação de entrega</button>';
   if(linkUm)h+='<a class="back" style="display:inline-flex;align-items:center;text-decoration:none" href="'+esc(linkUm)
     +'" target="_blank" rel="noopener">Abrir no app de mapas</a>';
-  if(est.tipo==='rota')h+='<button type="button" class="back" onclick="ask(\'Marcar o pedido #'+o.n+' como entregue?\',()=>av('+o.n+'))">Entregue</button>';
+  if(est.tipo==='rota')h+='<button type="button" class="back" onclick="o1Entregar('+o.n+')">Entregue</button>';
   h+='</div>';
   if(S.dspGps===o.n)h+=vDspGps(o,ag,rt,sel);
   if(est.tipo==='rota')h+=avisoBotao(o);
@@ -10194,11 +10212,11 @@ function pxPri(t,o,now){
   R.forEach((s,k)=>{const e=(Z.est[s]||0)*6e4;if(k>i)rem+=e;else if(k===i&&t.status!=='pendente')rem+=Math.max(0,e-(now-(t.sa||now)))});
   const outras=pxTs(o).filter(x=>x.id!==t.id&&x.status!=='concluido'&&x.status!=='cancelado').length,pz=pxPz(o.items.find(x=>x.iid===t.iid)||{});
   rem*=1+Math.min(4,outras)*Z.cxq/100+(pz&&pz.meio?Z.cxm/100:0);
-  const f=el/P,proj=(el+rem)/P,m=[];let n='normal';
+  const f=el/P,proj=(el+rem)/P,m=[];let n='normal';const LIM=(typeof o1Cfg==='function'&&o1Cfg().lim[o.type])||{at:Z.at,ur:Z.ur};
   const up=(x,txt)=>{if(PXR[x]>PXR[n])n=x;if(txt&&!m.includes(txt))m.push(txt)};
-  if(f>=Z.ur/100)up('urgente','prazo ultrapassado');
+  if(f>=LIM.ur/100)up('urgente','prazo ultrapassado');
   else if(proj>=Z.rk/100)up('urgente','risco alto de atraso');
-  else if(f>=Z.at/100)up('atencao','prazo próximo');
+  else if(f>=LIM.at/100)up('atencao','prazo próximo');
   else if(proj>=1)up('atencao','risco de atraso');
   if(t.status==='em_andamento'&&t.sa&&now-t.sa>Math.max(2*(Z.est[t.stage]||0)*6e4,6e5))up('atencao','tempo excessivo nesta etapa');
   if(t.status==='pausado')m.push('pausado');
@@ -10212,7 +10230,8 @@ function pxFila(now){
     const o=por.get(t.oid);if(!o||o.cx||o.ar||o.st!==0||!agLib(o))return;
     L.push({t,o,p:pxPri(t,o,now)})
   });
-  return L.sort((a,b)=>PXR[b.p.nivel]-PXR[a.p.nivel]||a.p.prazo-b.p.prazo||a.o.n-b.o.n||a.t.u-b.t.u)
+  const seg=x=>typeof o1Segurado==='function'&&o1Segurado(x.o,x.t,now)?1:0;
+  return L.sort((a,b)=>seg(a)-seg(b)||PXR[b.p.nivel]-PXR[a.p.nivel]||a.p.prazo-b.p.prazo||a.o.n-b.o.n||a.t.u-b.t.u)
 }
 /* ---------- agrupamento: só leitura; nunca funde pedidos nem esconde observação, borda ou adicional ---------- */
 function pxPz(it){
@@ -11501,6 +11520,256 @@ function vEquipe(){
   <p class="mut">Pizza por hora é da cozinha inteira, não de um funcionário: são vários na linha de montagem, então o número é da loja.</p>
   ${D.pizzasPorHora.length?bars(D.pizzasPorHora.map(a=>[a.h+'h',a.q]),v=>f3(v)+' pizzas'):'<p class="mut">Nenhuma pizza vendida no período.</p>'}</section>`;
   return h;
+}
+/* ===== v122: onda 1 makeline + despacho (check-up 18/12/2026) =====
+   Tudo local, sem API. Config em CF.o1 (opcional, normalizada):
+   estações por categoria, tempo de preparo por categoria, limiares de
+   urgência por tipo de pedido, som por urgência, receitas por item e
+   capacidade da linha. Código de entrega em o.cd/o.cdc (opcionais). */
+const O1_SET_PADRAO={Pizzas:'Forno','Promoções':'Forno',Acompanhamentos:'Chapa/Fritura',Bebidas:'Expedição',Sobremesas:'Expedição',Outros:'Montagem'};
+const O1_TMP_PADRAO={Pizzas:14,'Promoções':14,Acompanhamentos:8,Bebidas:1,Sobremesas:2,Outros:6};
+function o1Norm(x){
+  x=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+  const txt=(v,m)=>String(v==null?'':v).trim().slice(0,m||40);
+  const mapa=(o,pad,max)=>{const r={};Object.keys(pad).forEach(k=>{r[k]=pad[k]});
+    if(o&&typeof o==='object')Object.keys(o).slice(0,30).forEach(k=>{if(k&&k!=='__proto__'&&k.length<=40){const v=max?Math.max(0,Math.min(240,Math.floor(+o[k])||0)):txt(o[k]);if(max||v)r[k]=v}});return r};
+  const lim={};['Entrega','Retirar','No local'].forEach(t=>{const a=x.lim&&x.lim[t]||{};
+    const at=Math.max(10,Math.min(300,Math.floor(+a.at)||70));let ur=Math.max(10,Math.min(400,Math.floor(+a.ur)||100));if(ur<at)ur=at;lim[t]={at,ur}});
+  const rec={};if(x.rec&&typeof x.rec==='object')Object.keys(x.rec).slice(0,200).forEach(k=>{const v=txt(x.rec[k],600);if(k&&k.length<=80&&v)rec[k]=v});
+  const som=x.som&&typeof x.som==='object'?x.som:{};
+  return {est:mapa(x.est,O1_SET_PADRAO),tmp:mapa(x.tmp,O1_TMP_PADRAO,1),lim,rec,
+    cap:Math.max(1,Math.min(12,Math.floor(+x.cap)||2)),
+    som:{novo:som.novo===0?0:1,urgente:som.urgente===0?0:1}};
+}
+const o1Cfg=()=>o1Norm(CF.o1);
+function o1Set(p){CF.o1=o1Norm({...o1Cfg(),...p});save()}
+const o1Setor=cat=>o1Cfg().est[cat]||'Montagem';
+const o1TempoItem=cat=>{const t=o1Cfg().tmp[cat];return t>0?t:6};
+/* tempo restante estimado de uma tarefa (min), pelas etapas que faltam */
+function o1RestanteT(t,now){
+  now=now||Date.now();if(!t||t.status==='concluido'||t.status==='cancelado')return 0;
+  const R=pxRota(t.cat),i=R.indexOf(t.stage),Z=pxSet();let rem=0;
+  R.forEach((s,k)=>{const e=Z.est[s]||0;if(k>i)rem+=e;else if(k===i&&t.status!=='pendente')rem+=Math.max(0,e-(now-(t.sa||now))/6e4)});
+  return Math.max(rem,t.status==='pendente'?o1TempoItem(t.cat)*.4:0);
+}
+/* previsão de saída pela fila: trabalho aberto à frente / capacidade da
+   linha + o restante do próprio pedido. Sem motor ligado, usa tempos por
+   categoria dos pedidos em preparo. Nunca promete menos que o restante. */
+function o1Previsao(o,now){
+  now=now||Date.now();const cap=o1Cfg().cap;
+  const abertos=S.orders.filter(x=>x&&!x.cx&&!x.ar&&x.st===0&&agLib(x));
+  let filaMin=0,proprio=0;
+  abertos.forEach(x=>{
+    let m=0;
+    if(PX.on&&pxTs(x).length)m=Math.max(0,...pxAbertas(x).map(t=>o1RestanteT(t,now)));
+    else m=Math.max(0,...(x.items||[]).map(i=>o1TempoItem(i.cat||(i.k==='p'?'Pizzas':'Outros'))));
+    const idade=Math.max(0,(now-mkT0(x))/6e4);m=Math.max(1,m-Math.min(idade,m*.7));
+    if(o&&x.n===o.n)proprio=m;else if(!o||(x.t||0)<=(o.t||now))filaMin+=m;
+  });
+  const espera=filaMin/cap;
+  return {min:Math.max(1,Math.round(espera+(o?proprio:Math.max(5,...(S.cart||[]).map(i=>o1TempoItem(i.cat||(i.k==='p'?'Pizzas':'Outros'))),5)))),
+    fila:abertos.length,espera:Math.round(espera)};
+}
+const o1PrevisaoTxt=(o,now)=>{const p=o1Previsao(o,now);return 'pronto em ~'+p.min+' min'+(p.fila?' · fila com '+p.fila+' pedido'+(p.fila===1?'':'s'):'')};
+/* sequenciamento: item rápido segura para terminar junto com o lento */
+function o1SegurarAte(o,t){
+  if(!o||!t||t.status!=='pendente')return 0;
+  const tempos=pxTs(o).filter(x=>x.status!=='cancelado').map(x=>o1TempoItem(x.cat));
+  const maior=Math.max(0,...tempos),meu=o1TempoItem(t.cat);
+  if(maior-meu<3)return 0;
+  return mkT0(o)+(maior-meu)*6e4;
+}
+const o1Segurado=(o,t,now)=>o1SegurarAte(o,t)>(now||Date.now());
+/* All Day: tudo que falta produzir, por item e etapa */
+function o1AllDay(fila){
+  const g=new Map();
+  (fila||[]).forEach(x=>{
+    const it=mkxIt(x.o,x.t),nome=it?it.name:x.t.cat,k=nome+'|'+x.t.stage;
+    let a=g.get(k);if(!a){a={nome,stage:x.t.stage,setor:o1Setor(x.t.cat),q:0,urg:0};g.set(k,a)}
+    a.q++;if(x.p&&x.p.nivel==='urgente')a.urg++;
+  });
+  return [...g.values()].sort((a,b)=>b.urg-a.urg||b.q-a.q||a.nome.localeCompare(b.nome));
+}
+function o1AllDayHtml(fila){
+  const L=o1AllDay(fila);if(!L.length)return '';
+  return `<div class="mkz o1all"><b>All Day — tudo que falta produzir</b><div class="o1grid">`+
+    L.map(a=>`<span class="o1chip${a.urg?' urg':''}"><b>${a.q}×</b> ${esc(a.nome)}<small>${esc(PXE[a.stage]||a.stage)} · ${esc(a.setor)}${a.urg?' · '+a.urg+' urgente'+(a.urg===1?'':'s'):''}</small></span>`).join('')+'</div></div>';
+}
+/* prontos recentes tocáveis (recall de verdade) */
+function o1ProntosRecentes(now){
+  now=now||Date.now();
+  return S.orders.filter(o=>o&&!o.cx&&!o.ar&&o.st===1&&!o.ts&&o.tp&&now-o.tp<30*6e4)
+    .sort((a,b)=>b.tp-a.tp).slice(0,8);
+}
+function o1ProntosHtml(now){
+  const L=o1ProntosRecentes(now);if(!L.length||S.tv)return '';
+  return `<div class="mkz o1rec"><b>Prontos recentes</b> <span class="mut">toque para voltar à makeline</span><div class="o1grid">`+
+    L.map(o=>`<button type="button" class="o1chip btn" onclick="o1Recall(${o.n})">↩ #${o.n} ${esc(o.ref||'')} <small>pronto há ${Math.max(0,Math.round(((now||Date.now())-o.tp)/6e4))} min</small></button>`).join('')+'</div></div>';
+}
+function o1Recall(n){
+  const o=S.orders.find(x=>x.n===n);if(!o||o.cx||o.st!==1||o.ts)return;
+  if(!pxPodeAv())return tAviso('Você não tem permissão para voltar pedidos na Makeline.');
+  o.st=0;delete o.tp;
+  if(PX.on)pxTs(o).filter(t=>t.status==='concluido').forEach(t=>pxCmd({tipo:'correct',tid:t.id,to:'finalizacao',reason:'Recall: pronto recente voltou para a Makeline',sys:1}));
+  hist('andamento','Recall: pedido #'+n+' voltou dos prontos recentes para a Makeline');
+  save();draw();tInfo('Pedido #'+n+' voltou para a Makeline.');
+}
+/* receita/modo de preparo no card */
+const o1Receita=nome=>o1Cfg().rec[nome]||'';
+function o1ReceitaHtml(i){
+  const r=o1Receita(i.name);if(!r)return '';
+  const id='o1r'+Math.abs([...i.name].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));
+  return `<button type="button" class="o1recbtn" aria-expanded="false" onclick="var e=document.getElementById('${id}');e.hidden=!e.hidden;this.setAttribute('aria-expanded',String(!e.hidden))">📋 Modo de preparo</button><span class="o1receita" id="${id}" hidden>${esc(r)}</span>`;
+}
+/* som por urgência: bip mais grave/repetido no urgente */
+function o1BipUrgente(){
+  if(!o1Cfg().som.urgente||!mkSomNivel())return;
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    if(!MKAC)MKAC=new C();if(MKAC.state==='suspended')MKAC.resume();
+    const t0=MKAC.currentTime,g=MKAC.createGain();g.gain.value=mkSomNivel()===1?.05:.16;g.connect(MKAC.destination);
+    [[440,0],[440,.18],[440,.36]].forEach(([f,dt])=>{const o=MKAC.createOscillator();o.frequency.value=f;o.connect(g);o.start(t0+dt);o.stop(t0+dt+.13)});
+  }catch(e){}
+}
+/* gargalo nos Sinais Vitais: etapa mais lenta + fila x capacidade */
+function o1Gargalo(now){
+  now=now||Date.now();
+  const fila=PX.on?pxFila(now):[];
+  const porEtapa={};fila.forEach(x=>{porEtapa[x.t.stage]=(porEtapa[x.t.stage]||0)+1});
+  const etapa=Object.entries(porEtapa).sort((a,b)=>b[1]-a[1])[0]||null;
+  const prev=o1Previsao(null,now);
+  return {etapa:etapa?{nome:PXE[etapa[0]]||etapa[0],q:etapa[1]}:null,tarefas:fila.length,
+    pedidos:prev.fila,espera:prev.espera,cap:o1Cfg().cap};
+}
+function o1VitHtml(){
+  const g=o1Gargalo();
+  return `<section class="card"><h2>Gargalo da cozinha agora</h2>`+
+    kpi('Pedidos em preparo',g.pedidos)+kpi('Tarefas abertas na makeline',g.tarefas)+
+    kpi('Etapa mais carregada',g.etapa?g.etapa.nome+' ('+g.etapa.q+' tarefa'+(g.etapa.q===1?'':'s')+')':'—')+
+    kpi('Espera estimada da fila','~'+g.espera+' min')+
+    `<p class="mut">Capacidade da linha configurada: ${g.cap} pedido${g.cap===1?'':'s'} por vez. A previsão de saída da venda usa essa fila, não chute.</p></section>`;
+}
+/* ===== despacho: rota em conjunto + código de entrega ===== */
+function o1Coord(o){
+  const c=typeof pedidoCoord==='function'?pedidoCoord(o):null;if(c)return c;
+  const p=typeof pt==='function'?pt(o):null;
+  return p?{x:p.x,y:p.y,manual:1}:null;
+}
+function o1DistKm(a,b){
+  if(!a||!b)return null;
+  if(a.lat!=null&&b.lat!=null)return FC_MAPA.distanciaKm(a,b);
+  if(a.x!=null&&b.x!=null)return Math.hypot(a.x-b.x,(a.y-b.y)*(MP.ar||.75))*(MP.kmw||13.49);
+  return null;
+}
+function o1LojaPonto(){return lojaCoord()||(MP.loja?{x:MP.loja.x,y:MP.loja.y,manual:1}:null)}
+/* otimização em conjunto: prontos + quase prontos, inserção mais barata
+   respeitando caixas, prazo de cada pedido e espera máxima; economia
+   estimada contra viagens separadas. Só sugere: quem despacha é a pessoa. */
+function o1RotaConjunto(now){
+  now=now||Date.now();const loja=o1LojaPonto();if(!loja)return null;
+  const E=dEnt();
+  /* um sistema de coordenadas só: geo se todos tiverem, senão o mapa manual */
+  const bruto=E.filter(o=>o.st===1&&!o.ts).map(o=>({o,pronto:1}))
+    .concat(E.filter(o=>o.st===0&&agLib(o)).map(o=>({o,pronto:0,prev:o1Previsao(o,now).min})).filter(x=>x.prev<=10));
+  const geoOk=loja.lat!=null&&bruto.every(x=>{const c=typeof pedidoCoord==='function'?pedidoCoord(x.o):null;return c&&c.lat!=null});
+  const cand=bruto.map(x=>({...x,coord:geoOk?pedidoCoord(x.o):(typeof pt==='function'&&pt(x.o)?{x:pt(x.o).x,y:pt(x.o).y,manual:1}:o1Coord(x.o))}));
+  const lojaUso=geoOk?loja:(MP.loja?{x:MP.loja.x,y:MP.loja.y,manual:1}:loja);
+  const comCoord=cand.filter(x=>x.coord);
+  if(comCoord.length<2)return null;
+  const cap=MP.cap||6,espMax=(MP.esp||10)+15;
+  const kmRota=L=>{let km=0,ant=lojaUso;for(const x of L){const d=o1DistKm(ant,x.coord);if(d==null)return null;km+=d;ant=x.coord}const volta=o1DistKm(ant,lojaUso);return volta==null?null:km+volta};
+  let rota=[],caixas=0;
+  const restantes=comCoord.slice().sort((a,b)=>(b.pronto-a.pronto)||((a.o.tp||a.o.t)-(b.o.tp||b.o.t)));
+  while(restantes.length){
+    let melhor=null;
+    restantes.forEach((x,xi)=>{
+      const cx=nPzG(x.o);if(rota.length&&caixas+cx>cap)return;
+      if(x.pronto&&(now-(x.o.tp||x.o.t))/6e4>espMax&&rota.length)return;
+      for(let pos=0;pos<=rota.length;pos++){
+        const tent=rota.slice();tent.splice(pos,0,x);const km=kmRota(tent);if(km==null)continue;
+        const custo=km-(kmRota(rota)||0)+(x.pronto?0:2);
+        if(!melhor||custo<melhor.custo)melhor={x,xi,pos,custo,km};
+      }
+    });
+    if(!melhor)break;
+    rota.splice(melhor.pos,0,melhor.x);caixas+=nPzG(melhor.x.o);restantes.splice(melhor.xi,1);
+    if(caixas>=cap)break;
+  }
+  if(rota.length<2)return null;
+  const km=kmRota(rota);
+  const separado=rota.reduce((a,x)=>a+2*(o1DistKm(lojaUso,x.coord)||0),0);
+  return {ids:rota.map(x=>x.o.n),paradas:rota.map(x=>({n:x.o.n,pronto:!!x.pronto,prev:x.prev||0})),
+    caixas,km:Math.round(km*10)/10,economiaKm:Math.max(0,Math.round((separado-km)*10)/10),
+    economiaMin:Math.max(0,Math.round((separado-km)/25*60))};
+}
+function o1RotaHtml(){
+  const r=o1RotaConjunto();if(!r)return '';
+  return `<section class="card"><h2>Rota otimizada em conjunto</h2><p>${r.paradas.map(p=>'#'+p.n+(p.pronto?'':' (quase pronto, ~'+p.prev+' min)')).join(' → ')}</p>`+
+    `<p class="mut">${r.caixas} caixa${r.caixas===1?'':'s'} · cerca de ${String(r.km).replace('.',',')} km no total · economia estimada de ${String(r.economiaKm).replace('.',',')} km (~${r.economiaMin} min) contra viagens separadas. Estimativa em linha reta, sem trânsito.</p>`+
+    `<button class="go" onclick="S.dsp=[${r.ids.join(',')}];S.dspPin=${r.ids[0]};draw()">Selecionar esta rota</button></section>`;
+}
+/* código de entrega de 4 dígitos: prova simples sem nuvem */
+function o1Codigo(o){
+  if(!o)return '';
+  if(!/^\d{4}$/.test(o.cd||'')){o.cd=String(1000+Math.floor(Math.random()*9000))}
+  return o.cd;
+}
+function o1ConfirmarEntrega(o,codigo,quem){
+  if(!o)return {ok:false};
+  const esperado=o1Codigo(o),dig=String(codigo||'').replace(/\D/g,'');
+  const certo=dig===esperado;
+  o.cdc={ok:certo?1:0,excecao:certo?0:1,por:String(quem||(S.u&&S.u.n)||'').slice(0,40),quando:Date.now(),
+    motivo:certo?'código conferido':'cliente sem o código ou código diferente'};
+  hist('andamento','Entrega do pedido #'+o.n+(certo?' confirmada pelo código de 4 dígitos':' registrada SEM o código (exceção) por '+(o.cdc.por||'operador')));
+  return {ok:true,certo};
+}
+function o1Entregar(n){
+  const o=S.orders.find(x=>x.n===n);if(!o||o.st!==1)return;
+  S.o1ent={n,cod:'',err:''};draw();
+}
+function vO1Entrega(){
+  const e=S.o1ent,o=e&&S.orders.find(x=>x.n===e.n);
+  if(!o||o.st!==1){S.o1ent=null;return ''}
+  return `<div class="ov"><section class="card"><h2>Entrega do pedido #${o.n}</h2>`+
+    `<p class="mut">Peça o código de 4 dígitos ao cliente (foi no aviso do WhatsApp). Se ele não tiver, a entrega registra do mesmo jeito, como exceção.</p>`+
+    `<label class="fl">Código do cliente<input type="text" inputmode="numeric" maxlength="4" value="${esc(e.cod)}" oninput="S.o1ent.cod=this.value" placeholder="Ex.: 4821"></label>`+
+    (e.err?`<p class="err">${esc(e.err)}</p>`:'')+
+    `<button class="go" onclick="o1EntregaOk()">Confirmar entrega</button>`+
+    `<button class="back" style="width:100%;margin-top:6px" onclick="o1EntregaSem()">Cliente sem o código — registrar exceção</button>`+
+    `<button class="back" style="width:100%;margin-top:6px" onclick="S.o1ent=null;draw()">Voltar</button></section></div>`;
+}
+function o1EntregaOk(){
+  const e=S.o1ent,o=e&&S.orders.find(x=>x.n===e.n);if(!o)return;
+  if(String(e.cod||'').replace(/\D/g,'').length!==4){e.err='Digite os 4 dígitos ou use o botão de exceção.';return draw()}
+  o1ConfirmarEntrega(o,e.cod);S.o1ent=null;av(o.n);
+}
+function o1EntregaSem(){
+  const e=S.o1ent,o=e&&S.orders.find(x=>x.n===e.n);if(!o)return;
+  o1ConfirmarEntrega(o,'');S.o1ent=null;av(o.n);
+}
+/* ajustes da onda 1 dentro dos Ajustes da Makeline */
+function o1AjustesHtml(){
+  if(S.tv||!S.u||!pode('mkrota'))return '';
+  const c=o1Cfg(),cats=Object.keys(c.est);
+  const recTxt=Object.entries(c.rec).map(([k,v])=>k+' = '+v).join('\n');
+  return `<h3>Estações, tempos e urgência (v122)</h3>`+
+    `<label class="fl">Capacidade da linha (pedidos por vez)<input type="number" min="1" max="12" inputmode="numeric" value="${c.cap}" onchange="o1CfgSet('cap',this.value)"></label>`+
+    cats.map(cat=>`<div class="pr"><label>Setor de ${esc(cat)}<input type="text" maxlength="40" value="${esc(c.est[cat])}" onchange="o1CfgMapa('est','${esc(cat)}',this.value)"></label>`+
+      `<label>Tempo de preparo (min)<input type="number" min="0" max="240" inputmode="numeric" value="${c.tmp[cat]||0}" onchange="o1CfgMapa('tmp','${esc(cat)}',this.value)"></label></div>`).join('')+
+    ['Entrega','Retirar','No local'].map(t=>`<div class="pr"><label>Urgência ${t}: atenção em % do prazo<input type="number" min="10" max="300" inputmode="numeric" value="${c.lim[t].at}" onchange="o1CfgLim('${t}','at',this.value)"></label>`+
+      `<label>Urgente em %<input type="number" min="10" max="400" inputmode="numeric" value="${c.lim[t].ur}" onchange="o1CfgLim('${t}','ur',this.value)"></label></div>`).join('')+
+    `<label class="mkck"><input type="checkbox" ${c.som.novo?'checked':''} onchange="o1CfgSom('novo',this.checked)"><span>Som de pedido novo</span></label>`+
+    `<label class="mkck"><input type="checkbox" ${c.som.urgente?'checked':''} onchange="o1CfgSom('urgente',this.checked)"><span>Som diferente quando fica urgente</span></label>`+
+    `<label class="fl">Modo de preparo por item (uma linha por item: Nome = receita)<textarea rows="4" onchange="o1CfgReceitas(this.value)" placeholder="Calabresa (Grande) = 180g mussarela, 90g calabresa, orégano por cima">${esc(recTxt)}</textarea></label>`+
+    `<p class="mut">A receita aparece no card da makeline, para treinar quem chegou. O item rápido segura sozinho para terminar junto com o lento do mesmo pedido.</p>`;
+}
+function o1CfgSet(k,v){if(!S.u||!pode('mkrota'))return;o1Set({[k]:+v});hist('rotinas','Ajustou a makeline/despacho (v122)');draw()}
+function o1CfgMapa(mapa,cat,v){if(!S.u||!pode('mkrota'))return;const c=o1Cfg();c[mapa][cat]=mapa==='tmp'?+v:String(v||'').trim();o1Set(c);draw()}
+function o1CfgLim(t,k,v){if(!S.u||!pode('mkrota'))return;const c=o1Cfg();c.lim[t][k]=+v;o1Set(c);draw()}
+function o1CfgSom(k,on){if(!S.u||!pode('mkrota'))return;const c=o1Cfg();c.som[k]=on?1:0;o1Set(c);draw()}
+function o1CfgReceitas(txt){
+  if(!S.u||!pode('mkrota'))return;const rec={};
+  String(txt||'').split('\n').forEach(l=>{const i=l.indexOf('=');if(i>0){const k=l.slice(0,i).trim(),v=l.slice(i+1).trim();if(k&&v)rec[k]=v}});
+  o1Set({rec});hist('rotinas','Atualizou o modo de preparo dos itens da makeline');draw();
 }
 </script>
 </body>
