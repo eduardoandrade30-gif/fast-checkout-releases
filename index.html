@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Fast Checkout v122: este arquivo é GERADO por
+<!-- Fast Checkout v123: este arquivo é GERADO por
      `node build.js` a partir de src/ (template + css + js modulares, na ordem
      original). Não edite o index.html gerado; edite src/ e rode o build.
      A versão acima vem do marcador window.FC_VERSAO e acompanha o código. -->
@@ -1000,6 +1000,35 @@ section.card select{min-height:44px}
 details.ft-grad{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:var(--card)}
 details.ft-grad summary{font-weight:900;cursor:pointer;min-height:44px;display:flex;align-items:center}
 @media(max-width:560px){.ft-ir{grid-template-columns:1fr}.ft-linha span{flex-basis:44px}}
+/* v123: gráfico único do total ideal x real + tabela por ingrediente */
+.ft-total{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.ft-total-linha{display:flex;align-items:center;gap:10px}
+.ft-total-linha span{flex:0 0 52px;font-weight:900}
+.ft-total-linha i{display:block;height:34px;border-radius:8px;min-width:3px}
+.ft-total-linha i.ideal{background:#2e9e52}
+.ft-total-linha i.real{background:#c1271b}
+.ft-total-linha b{font-size:18px;white-space:nowrap}
+.ft-dif-total{font-size:17px}
+.ft-dif-total.acima{color:#c1271b}.ft-dif-total.abaixo{color:#1d5fb8}.ft-dif-total.ok{color:#176b32}
+.ft-tabela-wrap{overflow-x:auto}
+.ft-tabela{width:100%;border-collapse:collapse;min-width:520px}
+.ft-tabela th,.ft-tabela td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ft-tabela th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.ft-tabela tfoot td{border-top:2px solid var(--line);border-bottom:0}
+.ft-tabela .pct{font-weight:900}
+.ft-tabela .pct.acima{color:#c1271b}.ft-tabela .pct.abaixo{color:#1d5fb8}.ft-tabela .pct.ok{color:#176b32}
+.ft-sug-linha{border-left:4px solid #1d5fb8;border-radius:6px;padding:6px 8px;margin-top:6px;font-size:13px}
+/* v123 ajuste: gráfico do total EM PÉ, eixo em % */
+.ft-total{position:relative;display:flex;flex-direction:row;align-items:stretch;gap:48px;height:260px;margin:16px 0 8px;padding:28px 24px 0 56px}
+.ft-eixo{position:absolute;left:0;right:0;top:76px;bottom:34px;pointer-events:none}
+.ft-eixo-linha{position:absolute;left:44px;right:0;border-top:1px dashed var(--line)}
+.ft-eixo-linha small{position:absolute;left:-44px;top:-9px;width:38px;text-align:right;color:var(--mut);font-weight:800}
+.ft-coluna{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.ft-coluna b{font-size:19px;white-space:nowrap}
+.ft-coluna i{display:block;width:min(120px,70%);border-radius:10px 10px 3px 3px;min-height:3px}
+.ft-coluna i.ideal{background:#2e9e52}
+.ft-coluna i.real{background:#c1271b}
+.ft-coluna span{font-weight:900;height:28px}
 /* v122 onda 1 makeline/despacho */
 .o1grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .o1chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 10px;font-size:15px;color:inherit}
@@ -1010,6 +1039,50 @@ details.ft-grad summary{font-weight:900;cursor:pointer;min-height:44px;display:f
 .o1seg{display:block;color:#f2b705;font-size:13px;font-weight:600}
 .o1recbtn{background:none;border:1px solid currentColor;border-radius:8px;color:inherit;padding:4px 10px;margin:4px 0;min-height:36px;cursor:pointer}
 .o1receita{display:block;background:rgba(242,183,5,.14);border-radius:8px;padding:8px;margin:4px 0;white-space:pre-wrap}
+/* v123: contraste da makeline inteira (correção da captura da demo v122).
+   Causa: body.mod-makeline escurecia o fundo (#000) e os .card, mas o
+   texto herdava a tinta escura do tema claro (#211713): títulos dos
+   blocos .mkz (All Day/Produzir agora/Prontos recentes) a 1,20:1 sobre
+   o preto, chips .o1chip color:inherit idem, e o nome do cliente .mkc
+   com var(--ink) escuro sobre o cartão #171512 a 1,04:1. Itens do
+   balcão (.mkbal fundo claro) também sumiam: #faf7f2 sobre #fffaf2.
+   Correção: a makeline fixa a própria paleta clara sobre preto,
+   independente do tema claro/escuro do resto do sistema. Verde =
+   pronto/avançar, vermelho = urgente, amarelo = destaque, como antes.
+   Contrastes WCAG calculados: texto base #faf7f2/#000 19,65:1; título
+   .mkz 17,05:1; nome do cliente #fff/#171512 18,22:1; secundário
+   #c9c2b8 11,89:1 no preto e 10,32:1 no cartão; chip 14,36:1 (small
+   10,04:1); chip urgente #fff/#4a1712 14,76:1; amarelo #f2b705
+   10,02:1; etapa .mkxs 11,65:1; avançar branco/#177245 5,95:1;
+   urgente branco/#b3261e 6,54:1; atenção branco/#8a5a00 5,93:1;
+   timers 5,35:1 a 7,79:1. Tudo acima do AA (4,5:1). */
+body.mod-makeline{color:#faf7f2}
+body.mod-makeline .mkz{background:#171512;color:#faf7f2;border-color:#4a4238}
+body.mod-makeline .mkz>b{font-size:17px;color:#ffffff}
+body.mod-makeline .o1chip{background:#2a241d;border-color:#57503f;color:#faf7f2}
+body.mod-makeline .o1chip small{color:#d8d0c4;opacity:1}
+body.mod-makeline .o1chip.urg{background:#4a1712;border-color:#ff6b5e;color:#ffffff}
+body.mod-makeline .o1chip.urg small{color:#ffd9d4}
+body.mod-makeline .mkc{color:#ffffff}
+body.mod-makeline .mki .mko,body.mod-makeline .mkck small,body.mod-makeline .fl{color:#c9c2b8}
+body.mod-makeline .mksec{color:#f2b705}
+body.mod-makeline .mkbal{background:#100e0c;border-color:#4a4238}
+body.mod-makeline .mkxs{background:#3a332a;color:#faf7f2}
+body.mod-makeline .mkxt button,body.mod-makeline .mkrf{background:#2a241d;border-color:#57503f;color:#faf7f2}
+body.mod-makeline .mkxt button.go{background:#177245;border-color:#177245;color:#ffffff}
+body.mod-makeline .mkf button,body.mod-makeline .back{background:#faf7f2;border-color:#faf7f2;color:#211713}
+body.mod-makeline .mkf button.on{background:#177245;border-color:#177245;color:#ffffff}
+body.mod-makeline .mkpr.atencao{background:#8a5a00;color:#ffffff}
+body.mod-makeline .mkpr.urgente,body.mod-makeline .mkal{background:#b3261e;color:#ffffff}
+body.mod-makeline .mkfo{background:#f2b705;color:#000000}
+body.mod-makeline .mkfo.fo0{background:#b3261e;color:#ffffff}
+body.mod-makeline .tag.s0{background:#fff3cf;color:#8a5a00}
+body.mod-makeline .tag.s1{background:#e7f4ec;color:#0f5732}
+body.mod-makeline .tag.sx{background:#f6d4d0;color:#7a1710}
+body.mod-makeline .mknovo{background:#1d5fb8;color:#ffffff}
+body.mod-makeline .err{color:#ff8a75}
+body.mod-makeline .ov{background:#000000}
+body.mod-makeline input,body.mod-makeline select,body.mod-makeline textarea{background:#faf7f2;color:#211713;border-color:#57503f}
 </style>
 <style id="fc-v101-css">
 /* ===== Fase 8 (v101): acessibilidade completa =====
@@ -1207,7 +1280,7 @@ document.documentElement.lang='pt-BR';
    preenchido, o formato/DDD é validado. Nenhuma chave nem formato
    de dado gravado muda: telefone continua gravado como digitado
    (a máscara é só de exibição/validação), valores continuam números. */
-window.FC_VERSAO='v122';
+window.FC_VERSAO='v123';
 var FC_VAL=(function(){
   function dig(v){return String(v==null?'':v).replace(/\D/g,'')}
   function ok(extra){var r={ok:1,erro:''};if(extra)for(var k in extra)r[k]=extra[k];return r}
@@ -11310,24 +11383,84 @@ function ftPagina1(d,T){
   <button class="go" style="width:100%" onclick="ftPagina(2)">Ir para a conferência e o ideal × real →</button></section>`;
   return h;
 }
-function ftGraficoIdealReal(C){
-  const rows=(C.rows||[]).filter(r=>r.ideal>0||(r.real||0)>0)
+/* ===== v123: ideal x real simplificado a pedido do Renan (18/12/2026) =====
+   Um gráfico só com o TOTAL ideal x real; ingrediente vai em tabela com
+   % e diferença em R$, sem barra por ingrediente. Comparação do CMV do
+   turno: ideal (ficha) x real (contagem), em R$ e % das vendas. Os três
+   números nascem da mesma soma: gráfico total = soma da tabela = CMV. */
+function ftTotaisIR(C){
+  const rows=(C.rows||[]).filter(r=>r.ideal>0||(r.real||0)>0||(r.perda||0)>0)
     .sort((a,b)=>Math.abs(b.desvioValor||0)-Math.abs(a.desvioValor||0)||b.idealValor-a.idealValor);
-  if(!rows.length)return '<section class="card"><h2>Uso ideal × uso real por ingrediente</h2><p class="mut">Nenhum ingrediente saiu pelas fichas neste turno. Preencha as fichas técnicas para o gráfico nascer.</p></section>';
-  const max=Math.max(0.001,...rows.flatMap(r=>[r.ideal,r.real||0]));
-  const linha=(r)=>{
-    const pct=r.desvioPct==null?'<span class="pct">conte para revelar</span>'
-      :`<span class="pct ${r.desvioPct>=5?'acima':r.desvioPct<=-5?'abaixo':'ok'}">${r.desvioPct>0?'+':''}${f3(r.desvioPct)}% ${r.desvioPct>=5?'acima':r.desvioPct<=-5?'abaixo':'no ideal'}</span>`;
-    return `<div class="ft-ir"><div class="nome"><b>${esc(r.n)}</b>${pct}<br><small class="mut">ideal ${f3(r.ideal)} ${esc(r.u)} (${R(r.idealValor)})${r.real==null?'':' · real '+f3(r.real)+' '+esc(r.u)+' ('+R(r.realValor)+')'}${r.desvioValor?' · diferença '+R(Math.abs(r.desvioValor)):''}</small></div>
-    <div class="ft-barras">
-      <div class="ft-linha"><span>Ideal</span><i class="ideal" style="width:${Math.max(1,Math.round(r.ideal/max*100))}%"></i><b>${f3(r.ideal)} ${esc(r.u)}</b></div>
-      <div class="ft-linha"><span>Real</span>${r.real==null?'<b class="mut">aguardando contagem</b>':`<i class="real" style="width:${Math.max(1,Math.round(r.real/max*100))}%"></i><b>${f3(r.real)} ${esc(r.u)}</b>`}</div>
-    </div></div>`;
-  };
-  return `<section class="card"><h2>Uso ideal × uso real por ingrediente</h2>
+  const idealTot=rpSoma(rows.map(r=>r.idealValor));
+  const contadas=rows.filter(r=>r.real!=null);
+  const completo=rows.length>0&&contadas.length===rows.length;
+  const realTot=completo?rpSoma(rows.map(r=>r.realValor)):null;
+  const dif=realTot==null?null:pr2(realTot-idealTot);
+  const vendas=+C.vendas||0;
+  return {rows,idealTot,realTot,completo,contadas:contadas.length,dif,
+    difPct:dif==null||!(idealTot>0)?null:Math.round(dif/idealTot*1000)/10,
+    cmvIdealPct:vendas>0?Math.round(idealTot/vendas*1000)/10:null,
+    cmvRealPct:realTot==null||!(vendas>0)?null:Math.round(realTot/vendas*1000)/10,
+    difPp:null,vendas};
+}
+function ftGraficoIdealReal(C){
+  const T=ftTotaisIR(C);
+  if(T.cmvIdealPct!=null&&T.cmvRealPct!=null)
+    T.difPp=Math.round((T.cmvRealPct-T.cmvIdealPct)*10)/10;
+  if(!T.rows.length)return '<section class="card"><h2>Uso ideal × uso real do turno</h2><p class="mut">Nenhum ingrediente saiu pelas fichas neste turno. Preencha as fichas técnicas para a comparação nascer.</p></section>';
+  const max=Math.max(0.01,T.idealTot,T.realTot||0);
+  /* gráfico EM PÉ: duas barras verticais do total, eixo com marcações
+     em % do maior valor, R$ no topo de cada barra (Renan, 18/12/2026) */
+  const barra=(rotulo,classe,valor)=>`<div class="ft-coluna"><b>${valor==null?'aguardando contagem':R(valor)}</b><i class="${classe}" style="height:${valor==null?3:Math.max(3,Math.round(valor/max*150))}px"></i><span>${rotulo}</span></div>`;
+  const eixo=[100,75,50,25,0].map(p=>`<div class="ft-eixo-linha" style="bottom:${p}%"><small>${p}%</small></div>`).join('');
+  let h=`<section class="card"><h2>Uso ideal × uso real do turno</h2>
   <div class="ft-legenda"><span><i style="background:#2e9e52"></i>Ideal — era para ter usado (pela ficha)</span><span><i style="background:#c1271b"></i>Real — foi usado de verdade (pela contagem)</span></div>
-  <p class="mut">Ordenado pelo maior desvio em R$. A porcentagem ao lado de cada ingrediente é quanto o real passou (ou ficou abaixo) do ideal.</p>
-  ${rows.map(linha).join('')}</section>`;
+  <div class="ft-total" role="img" aria-label="Gráfico de barras em pé do total ideal contra o total real de ingredientes do turno">
+    <div class="ft-eixo">${eixo}</div>
+    ${barra('Ideal','ideal',T.idealTot)}
+    ${barra('Real','real',T.realTot)}
+  </div>
+  <p class="mut">As marcações do eixo são a porcentagem do maior valor do gráfico.</p>`;
+  if(T.dif==null)
+    h+=`<p class="mut">Conte os insumos na conferência para revelar o total real (${T.contadas} de ${T.rows.length} ingredientes com uso já contados). Sem contagem, só aparece o ideal da ficha.</p>`;
+  else
+    h+=`<p class="ft-dif-total ${T.dif>0.005?'acima':T.dif<-0.005?'abaixo':'ok'}">${Math.abs(T.dif)<0.01?'O real bateu com o ideal: diferença de '+R(0)+'.'
+      :'Diferença: <b>'+R(Math.abs(T.dif))+'</b>'+(T.difPct==null?'':' ('+(T.difPct>0?'+':'')+f3(T.difPct)+'%)')+' '+(T.dif>0?'a mais que o ideal':'a menos que o ideal')+'.'}</p>`;
+  /* comparação do CMV do turno: ideal x real, R$ e % das vendas */
+  h+=`<h2>CMV do turno: ideal × real</h2>
+  ${kpi('CMV ideal (pela ficha)',R(T.idealTot)+(T.cmvIdealPct==null?'':' · '+f3(T.cmvIdealPct)+'% das vendas'))}
+  ${kpi('CMV real (pela contagem)',T.realTot==null?'aguardando contagem':R(T.realTot)+(T.cmvRealPct==null?'':' · '+f3(T.cmvRealPct)+'% das vendas'))}`;
+  if(T.dif!=null)
+    h+=`<p class="mut">${Math.abs(T.dif)<0.01?'O CMV real igualou o ideal neste turno.'
+      :'O real custou <b>'+R(Math.abs(T.dif))+' '+(T.dif>0?'a mais':'a menos')+'</b> que o ideal'+(T.difPp==null?'':' ('+(T.difPp>0?'+':'')+f3(T.difPp)+' pontos percentuais das vendas)')+'.'} Vendas do turno: ${R(T.vendas)}.</p>`;
+  /* tabela por ingrediente: % e diferença em R$, sem gráfico por item */
+  const sug=ftSugestoes(C);
+  const sugDe=n=>sug.filter(x=>x.startsWith(n+' '));
+  const usadas=new Set();
+  const linha=r=>{
+    const pct=r.desvioPct==null?'<span class="pct">conte para revelar</span>'
+      :`<span class="pct ${r.desvioPct>=5?'acima':r.desvioPct<=-5?'abaixo':'ok'}">${r.desvioPct>0?'+':''}${f3(r.desvioPct)}%</span>`;
+    const difR=r.desvioValor==null?'—':(r.desvioValor>0?'+':r.desvioValor<0?'−':'')+R(Math.abs(r.desvioValor));
+    const ss=sugDe(r.n);ss.forEach(x=>usadas.add(x));
+    return `<tr><td><b>${esc(r.n)}</b>${ss.map(x=>`<div class="ft-sug-linha">${esc(x)}</div>`).join('')}</td>
+      <td>${f3(r.ideal)} ${esc(r.u)}<br><small class="mut">${R(r.idealValor)}</small></td>
+      <td>${r.real==null?'<span class="mut">aguardando contagem</span>':f3(r.real)+' '+esc(r.u)+'<br><small class="mut">'+R(r.realValor)+'</small>'}</td>
+      <td>${pct}</td><td><b>${difR}</b></td></tr>`;
+  };
+  h+=`<h2>Por ingrediente</h2>
+  <p class="mut">Ordenado pelo maior desvio em R$. A porcentagem é quanto o real passou (ou ficou abaixo) do ideal, e a última coluna é essa diferença em dinheiro.</p>
+  <div class="ft-tabela-wrap"><table class="ft-tabela">
+    <thead><tr><th>Ingrediente</th><th>Ideal</th><th>Real</th><th>Diferença %</th><th>Diferença R$</th></tr></thead>
+    <tbody>${T.rows.map(linha).join('')}</tbody>
+    <tfoot><tr><td><b>Total do turno</b></td><td><b>${R(T.idealTot)}</b></td>
+      <td><b>${T.realTot==null?'aguardando contagem':R(T.realTot)}</b></td>
+      <td>${T.difPct==null?'—':'<b>'+(T.difPct>0?'+':'')+f3(T.difPct)+'%</b>'}</td>
+      <td><b>${T.dif==null?'—':(T.dif>0?'+':T.dif<0?'−':'')+R(Math.abs(T.dif))}</b></td></tr></tfoot>
+  </table></div>`;
+  const soltas=sug.filter(x=>!usadas.has(x));
+  if(soltas.length)h+=soltas.map(x=>`<div class="ft-sug">${esc(x)}</div>`).join('');
+  h+='<p class="mut">Sugestões automáticas por regra local, a partir do desvio: ajudam a investigar, não apontam culpado.</p></section>';
+  return h;
 }
 function ftPagina2(d,T){
   const C=T.C,M=T.M,pend=ftPendencias(d);
@@ -11347,7 +11480,7 @@ function ftPagina2(d,T){
       :'<p class="okc">Nenhum acerto pendente.</p>')
     +`<button class="go" style="width:100%;margin-top:8px" onclick="ftCheck('moto')">${d.feitas.includes(3)?'Motoboys conferidos ✓':'Conferi motoboys e entregas'}</button>`);
   h+=passo(3,'Contar os insumos',!!d.contOk,
-    `<p class="mut">Conte o que sobrou de cada ingrediente. É essa contagem que revela o uso real no gráfico abaixo. ${d.contOk?'Contagem registrada: o saldo contado vira o inicial do próximo turno.':'Nada é ajustado até tocar em Registrar contagem.'}</p>`
+    `<p class="mut">Conte o que sobrou de cada ingrediente. É essa contagem que revela o uso real na comparação abaixo. ${d.contOk?'Contagem registrada: o saldo contado vira o inicial do próximo turno.':'Nada é ajustado até tocar em Registrar contagem.'}</p>`
     +C.rows.map(r=>`<div class="fech-item"><div><b>${esc(r.n)}</b><br><small class="mut">ideal do turno ${f3(r.ideal)} ${esc(r.u)} (${R(r.idealValor)}) · esperado no estoque ${f3(r.esperado)} ${esc(r.u)}${r.dif==null?'':' · diferença '+(r.dif>0?'+':'')+f3(r.dif)+' ('+R(r.difValor)+')'}</small></div>
       <label class="fl fech-cont">Contado (${esc(r.u)})<input type="number" step="0.001" min="0" inputmode="decimal" ${d.contOk?'disabled':''} value="${esc(d.cont[r.id]==null?(r.contado==null?'':r.contado):d.cont[r.id])}" oninput="fechContIn(${r.id},this.value)"></label></div>`).join('')
     +(d.contOk?'<p class="okc">Insumos contados ✓</p>'
@@ -11368,10 +11501,6 @@ function ftPagina2(d,T){
     <label class="chk"><input type="checkbox" ${d.deslogarOk?'checked':''} onchange="fechAtual().deslogarOk=this.checked?1:0;fechGrava();draw()"> Entendi: ao fechar o turno, todo mundo sai e o sistema trava para o próximo turno</label>`);
   h+='</section>';
   h+=ftGraficoIdealReal(C);
-  const sug=ftSugestoes(C);
-  if(sug.length)h+='<section class="card"><h2>Sugestões para especificar as divergências</h2>'
-    +sug.map(s=>`<div class="ft-sug">${esc(s)}</div>`).join('')
-    +'<p class="mut">Sugestões automáticas por regra local, a partir do desvio: ajudam a investigar, não apontam culpado.</p></section>';
   /* detalhe do graduado, dobrado */
   const ocorr=(typeof rm==='function'?rm().ocorr:[]).filter(o=>o.t>=d.ini);
   h+=`<details class="ft-grad"><summary>Detalhe do graduado — DRE do turno, CMV item a item, sangrias e ocorrências</summary>
@@ -11402,7 +11531,7 @@ function vFechResumo(){
   if(!fechPode())return '';
   const d=fechAtual(),L=fechHist();
   if(d)return `<section class="card" style="border-color:var(--grn)"><h2>Fechamento de turno em andamento</h2><p class="mut">Página ${d.pag===2?2:1} de 2, começado por ${esc(d.por||'—')}. Pausar não perde nada.</p><button class="go" style="width:100%" onclick="S.cx='dia';S.fechPag=${d.pag===2?2:1};draw()">Continuar o fechamento de turno</button></section>`;
-  return `<section class="card"><h2>Fechamento de turno guiado</h2><p class="mut">Duas páginas: os números do turno com gráficos e a conferência guiada com uso ideal × real por ingrediente.${L.length?' Último: '+fcDf(L[0].dia)+', '+R(L[0].vendas)+'.':''}</p><button class="go" style="width:100%" onclick="S.cx='dia';draw()">Abrir o fechamento de turno</button></section>`;
+  return `<section class="card"><h2>Fechamento de turno guiado</h2><p class="mut">Duas páginas: os números do turno com gráficos e a conferência guiada com total ideal × real e tabela por ingrediente.${L.length?' Último: '+fcDf(L[0].dia)+', '+R(L[0].vendas)+'.':''}</p><button class="go" style="width:100%" onclick="S.cx='dia';draw()">Abrir o fechamento de turno</button></section>`;
 }
 function vFechDia(){
   if(!fechPode())return '<p class="mut">Sem permissão. O fechamento de turno é do dono ou do gerente com acesso a Relatórios.</p>';
@@ -11410,7 +11539,7 @@ function vFechDia(){
   let h='<section class="card"><h2>Fechamento de turno guiado</h2>';
   if(!d){
     const ultimo=fechHist().find(x=>x.id===S.fechUltimo);
-    h+=`<p class="mut"><b>Página 1:</b> o turno em números — veredito simples, vendas por hora, canais, pagamento, termômetro do CMV e auto-auditoria contra a DRE. <b>Página 2:</b> conferência guiada — contar o caixa, conferir motoboys e entregas, contar os insumos, registrar as perdas — com o gráfico de uso ideal × real por ingrediente e sugestões. Ao fechar, o backup é automático, o retrato fica arquivado com resumo de 1 página e o turno zera para o próximo.</p>
+    h+=`<p class="mut"><b>Página 1:</b> o turno em números — veredito simples, vendas por hora, canais, pagamento, termômetro do CMV e auto-auditoria contra a DRE. <b>Página 2:</b> conferência guiada — contar o caixa, conferir motoboys e entregas, contar os insumos, registrar as perdas — com o gráfico do total ideal × real, a comparação do CMV do turno e a tabela por ingrediente com sugestões. Ao fechar, o backup é automático, o retrato fica arquivado com resumo de 1 página e o turno zera para o próximo.</p>
     <button class="go" style="width:100%" onclick="ftComecar()">Começar o fechamento do turno</button></section>`;
     if(ultimo)h+=`<section class="card" style="border-color:var(--grn)"><h2>Turno fechado ✓ — resumo de 1 página</h2>
       ${ftResumoLinhas(ultimo).map(l=>`<div class="row"><span>${esc(l[0])}</span><b>${esc(l[1])}</b></div>`).join('')}
