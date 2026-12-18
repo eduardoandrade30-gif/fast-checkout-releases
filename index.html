@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Fast Checkout v120: este arquivo é GERADO por
+<!-- Fast Checkout v121: este arquivo é GERADO por
      `node build.js` a partir de src/ (template + css + js modulares, na ordem
      original). Não edite o index.html gerado; edite src/ e rode o build.
      A versão acima vem do marcador window.FC_VERSAO e acompanha o código. -->
@@ -951,6 +951,55 @@ body.mod-makeline .mut{color:#c9c2b8}
 /* v115+: mesas/gestão — mesma marca vermelho/amarelo, alvos grandes */
 .modq .modic{color:var(--red,#c1271b)}
 section.card select{min-height:44px}
+/* v121: fechamento de turno guiado em 2 páginas (veredito/gráficos e
+   conferência/ideal x real). Verde = ideal, vermelho = real (semântica
+   pedida pelo Renan), azul = apoio/neutro, marca vermelho/amarelo no resto. */
+.ft-pags{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.ft-pag{min-height:56px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--mut);font:inherit;font-weight:800;cursor:pointer;padding:8px}
+.ft-pag.on{border-color:var(--red,#c1271b);color:var(--ink);background:var(--amb-soft,#fdf3d7)}
+.ft-veredito{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ft-num{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.ft-num small{display:block;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ft-num b{display:block;font-size:clamp(26px,6vw,40px);line-height:1.1;margin:4px 0}
+.ft-chip{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:800;margin:4px 6px 0 0}
+.ft-chip.ok{background:#e2f3e6;color:#176b32}
+.ft-chip.olhar{background:#fdf0d2;color:#8a5a00}
+.ft-alerta{border:2px solid #d9930d;background:#fff8e6;color:#5c3d00;border-radius:16px;padding:14px;margin:10px 0}
+.ft-horas{display:flex;align-items:flex-end;gap:6px;min-height:150px;padding-top:8px;overflow-x:auto}
+.ft-hora{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ft-hora i{display:block;width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:var(--amb,#f2b705);min-height:4px}
+.ft-hora.pico i{background:var(--red,#c1271b)}
+.ft-hora small{color:var(--mut);font-weight:700}
+.ft-hora b{font-size:12px}
+.ft-termo{position:relative;height:22px;border-radius:999px;background:var(--line);overflow:visible;margin:14px 0 6px}
+.ft-termo i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--amb,#f2b705)}
+.ft-termo i.estourou{background:var(--red,#c1271b)}
+.ft-termo em{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink)}
+.ft-passo{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:var(--card)}
+.ft-passo.feito{border-color:#2e9e52}
+.ft-passo h3{margin:0 0 6px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ft-status{font-weight:900;white-space:nowrap}
+.ft-status.ok{color:#176b32}.ft-status.falta{color:#b26a00}
+.ft-ir{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ft-ir:last-child{border-bottom:0}
+.ft-ir .nome b{display:block}
+.ft-ir .pct{font-weight:900}
+.ft-ir .pct.acima{color:#c1271b}.ft-ir .pct.abaixo{color:#1d5fb8}.ft-ir .pct.ok{color:#176b32}
+.ft-barras{display:flex;flex-direction:column;gap:4px}
+.ft-linha{display:flex;align-items:center;gap:8px}
+.ft-linha span{flex:0 0 52px;font-size:12px;font-weight:800;color:var(--mut)}
+.ft-linha i{display:block;height:16px;border-radius:5px;min-width:3px}
+.ft-linha i.ideal{background:#2e9e52}
+.ft-linha i.real{background:#c1271b}
+.ft-linha b{font-size:13px;white-space:nowrap}
+.ft-legenda{display:flex;gap:16px;flex-wrap:wrap;font-weight:800;margin:6px 0}
+.ft-legenda i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.ft-sug{border-left:5px solid #1d5fb8;background:var(--card);border-radius:10px;padding:10px 12px;margin:8px 0}
+.ft-fechar{width:100%;min-height:64px;font-size:19px;font-weight:900;border-radius:16px}
+.ft-fechar:disabled{opacity:.45}
+details.ft-grad{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:var(--card)}
+details.ft-grad summary{font-weight:900;cursor:pointer;min-height:44px;display:flex;align-items:center}
+@media(max-width:560px){.ft-ir{grid-template-columns:1fr}.ft-linha span{flex-basis:44px}}
 </style>
 <style id="fc-v101-css">
 /* ===== Fase 8 (v101): acessibilidade completa =====
@@ -1148,7 +1197,7 @@ document.documentElement.lang='pt-BR';
    preenchido, o formato/DDD é validado. Nenhuma chave nem formato
    de dado gravado muda: telefone continua gravado como digitado
    (a máscara é só de exibição/validação), valores continuam números. */
-window.FC_VERSAO='v120';
+window.FC_VERSAO='v121';
 var FC_VAL=(function(){
   function dig(v){return String(v==null?'':v).replace(/\D/g,'')}
   function ok(extra){var r={ok:1,erro:''};if(extra)for(var k in extra)r[k]=extra[k];return r}
@@ -1783,6 +1832,8 @@ function fechNorm(x){
       etapa:Math.min(4,Math.max(1,Math.floor(+d.etapa)||1)),
       feitas:[...new Set((Array.isArray(d.feitas)?d.feitas:[]).filter(n=>[1,2,3,4].includes(n)))],
       cont,contOk:d.contOk?1:0,motoPendOk:d.motoPendOk?1:0,
+      pag:d.pag===2?2:1,perdasOk:d.perdasOk?1:0,deslogarOk:d.deslogarOk?1:0,
+      assumidas:lista(d.assumidas,a=>txt(a,120)||null,8),
       criado:Math.max(0,+d.criado||0),por:txt(d.por,40)};
   }
   const hist=lista(o.hist,e=>{
@@ -1792,6 +1843,8 @@ function fechNorm(x){
       cmv:num(e.cmv),cmvPct:e.cmvPct==null?null:num(e.cmvPct),perdas:num(e.perdas),difCont:num(e.difCont),
       caixaEsp:num(e.caixaEsp),caixaCont:e.caixaCont==null?null:num(e.caixaCont),
       motoQ:Math.max(0,Math.floor(+e.motoQ)||0),motoTx:num(e.motoTx),backup:Math.max(0,+e.backup||0),
+      sobrou:e.sobrou==null?null:num(e.sobrou),cmvDre:e.cmvDre==null?null:num(e.cmvDre),
+      assumidas:lista(e.assumidas,a=>txt(a,120)||null,8),
       alertas:lista(e.alertas,a=>txt(a,160)||null,12),
       estoque:lista(e.estoque,s=>s&&typeof s==='object'?{n:txt(s.n,60),u:txt(s.u,10),usado:num(s.usado),pct:s.pct==null?null:num(s.pct),ficou:num(s.ficou),valor:num(s.valor),dif:num(s.dif)}:null,120),
       canais:grupo(e.canais),pagamentos:grupo(e.pagamentos),funcionarios:grupo(e.funcionarios)};
@@ -1975,6 +2028,7 @@ function blSet(v){IV.bl=v?1:0;hist('estoque',v?'Ligou o bloqueio de venda sem es
 function add(name,price,k,u,ad,clr,sg){
   if(typeof itemFora==='function'&&itemFora(name)){S.err=name+' acabou hoje. Volta sozinho amanhã.';if(typeof tErro==='function')tErro(S.err);return draw()}
   if(estBloq('Este item não foi adicionado à comanda.',S.cart.concat([{u,q:1}]),()=>add(name,price,k,u,ad,clr,sg)))return;
+  if(!S.cart.length&&!S.ed)S.vendaIni=Date.now(); /* v121: marco do TMO (início do atendimento) */
   const i=S.cart.find(x=>x.name===name&&x.price===price&&!x.ob);i?i.q++:S.cart.push({name,price,q:1,k,u,ad,...(sg?{sg:1}:{})});
   if(clr&1)S.ad=[];if(clr&2)S.pend=null;
   draw()
@@ -2055,8 +2109,16 @@ function obOd(){
    paid = dinheiro entregue pelo cliente e vale só para a parte em dinheiro: o troco sai só dela. */
 const PGF=['Dinheiro','Pix','Cartão'];
 const pr2=v=>Math.round((+v||0)*100)/100;
-const spOk=o=>{const s=o&&o.sp;return Array.isArray(s)&&s.length===2&&Array.isArray(s[0])&&Array.isArray(s[1])&&PGF.includes(s[0][0])&&PGF.includes(s[1][0])&&s[0][0]!==s[1][0]&&+s[0][1]>0&&+s[0][1]<(+o.total||0)-0.004?s:null};
-const pgs=o=>{const s=spOk(o);if(!s)return [[o.pay,pr2(o.total)]];const a=pr2(s[0][1]);return [[s[0][0],a],[s[1][0],pr2(o.total-a)]]};
+/* v121: sp aceita 2 ou 3 formas (mesa dividida em dinheiro+Pix+cartão);
+   o formato antigo de 2 formas continua válido, sem mudar significado. */
+const spOk=o=>{const s=o&&o.sp;if(!Array.isArray(s)||s.length<2||s.length>3)return null;
+  const formas=s.map(x=>Array.isArray(x)?x[0]:null);
+  if(formas.some(f=>!PGF.includes(f))||new Set(formas).size!==formas.length)return null;
+  const somaAntes=s.slice(0,-1).reduce((a,x)=>a+pr2(x[1]),0);
+  return s.slice(0,-1).every(x=>+x[1]>0)&&somaAntes>0&&somaAntes<(+o.total||0)-0.004?s:null};
+const pgs=o=>{const s=spOk(o);if(!s)return [[o.pay,pr2(o.total)]];
+  const antes=s.slice(0,-1).map(x=>[x[0],pr2(x[1])]);
+  return [...antes,[s[s.length-1][0],pr2(o.total-antes.reduce((a,x)=>a+x[1],0))]]};
 const pgVal=(o,f)=>pr2(pgs(o).filter(x=>x[0]===f).reduce((a,x)=>a+x[1],0));
 const pgHas=(o,f)=>pgs(o).some(x=>x[0]===f);
 const pgLb=o=>pgs(o).map(x=>x[0]||'').join(' + ');
@@ -2064,7 +2126,7 @@ const pgNm=f=>f==='Dinheiro'?'dinheiro':f==='Pix'?'Pix':'cartão';
 const pgDet=o=>spOk(o)?pgs(o).map(x=>x[0]+' '+R(x[1])).join(' + '):(o.pay||'');
 const pgTx=o=>pgs(o).map(x=>R(x[1])+' no '+pgNm(x[0])).join(' + ');
 const pgTroco=o=>{const c=pgVal(o,'Dinheiro');return c>0&&(+o.paid||0)>c+0.004?pr2(o.paid-c):0};
-const pgSig=o=>(spOk(o)?o.sp[0][0]+':'+pr2(o.sp[0][1])+'|'+o.sp[1][0]:o.pay)+'#'+o.pg+'#'+(pgVal(o,'Dinheiro')>0?o.paid:'');
+const pgSig=o=>(spOk(o)?pgs(o).map(x=>x[0]+':'+pr2(x[1])).join('|'):o.pay)+'#'+o.pg+'#'+(pgVal(o,'Dinheiro')>0?o.paid:'');
 /* na venda: S.sp liga a divisão, S.pay = 1ª forma, S.pay2 = 2ª forma, S.sv = quanto vai na 1ª */
 const spNum=v=>pr2(String(v==null?'':v).replace(',','.'));
 const spV1=()=>spNum(S.sv);
@@ -2104,13 +2166,13 @@ function fechar(){
   const pe=pgErr(total);if(pe){S.err=pe;return draw()}
   const po=pgOrd(total);
   const cl=upCli();
-  S.orders.unshift({...(cl&&cl.ob?{oc:cl.ob}:{}),cid:cl?cl.id:null,n:++S.seq,t:Date.now(),items:S.cart,type:S.type,ref:S.ref,addr:S.type==='Retirar'?'':S.addr,bairro:S.type==='Entrega'?(S.bairro||'').trim():'',...(S.type==='Entrega'?{end:{cep:S.cep||'',rua:S.rua||'',num:S.num||'',comp:S.comp||'',cidade:S.cidade||'',uf:S.uf||''}}:{}),op:(S.op||'').trim(),pay:S.pay,pg:S.pg,total,cb:disc(),paid:po.paid,...(po.sp?{sp:po.sp}:{}),tx:taxa(),st:0,...(agTs()?{sc:agTs()}:{}),...(S.obp?{ob:S.obp}:{}),...(dv?{dc:dv,dm:dmo,du:String((S.u&&S.u.n)||'')}:{}),...(S.lib?{sl:1}:{}),...(fi?{fi:1}:{}),...(S.cup?{cup:{id:S.cup.id,cod:S.cup.cod,desc:cupDesc(),tel:dg(S.tel)}}:{}),...(cfCh(S.or)?{or:S.or}:{}),...(typeof prazoTxt==='function'&&prazoTxt(S.type)?{prz:prazoTxt(S.type)}:{})});
+  S.orders.unshift({...(cl&&cl.ob?{oc:cl.ob}:{}),...(S.vendaIni?{tai:S.vendaIni}:{}),cid:cl?cl.id:null,n:++S.seq,t:Date.now(),items:S.cart,type:S.type,ref:S.ref,addr:S.type==='Retirar'?'':S.addr,bairro:S.type==='Entrega'?(S.bairro||'').trim():'',...(S.type==='Entrega'?{end:{cep:S.cep||'',rua:S.rua||'',num:S.num||'',comp:S.comp||'',cidade:S.cidade||'',uf:S.uf||''}}:{}),op:(S.op||'').trim(),pay:S.pay,pg:S.pg,total,cb:disc(),paid:po.paid,...(po.sp?{sp:po.sp}:{}),tx:taxa(),st:0,...(agTs()?{sc:agTs()}:{}),...(S.obp?{ob:S.obp}:{}),...(dv?{dc:dv,dm:dmo,du:String((S.u&&S.u.n)||'')}:{}),...(S.lib?{sl:1}:{}),...(fi?{fi:1}:{}),...(S.cup?{cup:{id:S.cup.id,cod:S.cup.cod,desc:cupDesc(),tel:dg(S.tel)}}:{}),...(cfCh(S.or)?{or:S.or}:{}),...(typeof prazoTxt==='function'&&prazoTxt(S.type)?{prz:prazoTxt(S.type)}:{})});
   S.cart.forEach(c=>(c.u||[]).forEach(x=>sm(x[0],-x[1]*c.q,'use')));
   if(PX.on){const o0=S.orders[0];o0.id='o'+rnd();pxEnsure(o0,'venda')}
   const ni=S.cart.reduce((a,c)=>a+c.q,0);
   hist('pedido','Fechou o pedido #'+S.seq+': '+(S.type||'sem tipo')+', '+ni+(ni===1?' item':' itens')+', '+R(total)+', '+(po.sp?po.sp.map(x=>x[0]+' '+R(x[1])).join(' + '):S.pay)+(S.pg===0?' (a cobrar)':'')+(dv?', com desconto de '+R(dv)+' ('+dmo+')':'')+(cfCh(S.or)?', origem '+cfCh(S.or).n:'')+(fi?', prêmio de fidelidade':'')+(S.lib?', liberado sem estoque suficiente':'')+(agTs()?', agendado para '+hm(agTs()):''));
   fidPosFechar(S.orders[0],cl);
-  save();S.lib=0;S.fi=0;S.cup=null;S.cupIn='';S.cupMsg='';S.dc='';S.dm='';S.rpm='';S.cob=undefined;S.cart=[];S.obp='';S.sc='';S.obi=null;S.ref='';endLimpar();S.tel='';S.cid=null;S.ad=[];S.type='';S.or=0;S.pay='';S.sp=0;S.pay2='';S.sv='';S.pg=undefined;S.paid='';S.half=false;S.pend=null;S.step=1;S.err='';S.tab='pedidos';draw();tOk('Pedido #'+S.seq+' fechado e enviado para a cozinha.')
+  save();S.vendaIni=0;S.lib=0;S.fi=0;S.cup=null;S.cupIn='';S.cupMsg='';S.dc='';S.dm='';S.rpm='';S.cob=undefined;S.cart=[];S.obp='';S.sc='';S.obi=null;S.ref='';endLimpar();S.tel='';S.cid=null;S.ad=[];S.type='';S.or=0;S.pay='';S.sp=0;S.pay2='';S.sv='';S.pg=undefined;S.paid='';S.half=false;S.pend=null;S.step=1;S.err='';S.tab='pedidos';draw();tOk('Pedido #'+S.seq+' fechado e enviado para a cozinha.')
 }
 function av(n,op){const o=S.orders.find(x=>x.n===n);if(o&&!o.cx&&o.st<2){o.st++;if(o.st===1){o.tp=Date.now();if(!(S.u&&S.u.r==='cozinha'))S.lb=n;if(PX.on)pxConclui(o,'Pedido marcado como pronto')}else o.te=Date.now();hist('andamento','Marcou o pedido #'+n+(o.st===1?' como pronto':' como entregue'));save();draw();tOk('Pedido #'+n+(o.st===1?' pronto.':' entregue.'),op&&op.desfazer?{acao:{rotulo:'Desfazer',fn:op.desfazer}}:undefined)}else{save();draw()}}
 const hoje0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
@@ -2544,7 +2606,24 @@ function vVenda(){
 }
 const f3=v=>(Math.round((Number.isFinite(+v)?+v:0)*1000)/1000+0).toLocaleString('pt-BR');
 function cons(r,f){return cvf(r,f)}
-function sm(id,q,k,r){const p=(IV.p||[]).find(x=>x.id===id);if(!p||!Number.isFinite(+q))return;if(!Array.isArray(IV.mv))IV.mv=[];if(k==='in'&&q>0&&p.fl)delete p.fl;p.q=Math.round(((Number.isFinite(+p.q)?+p.q:0)+q)*1000)/1000;IV.mv.push({t:Date.now(),id,q,k,r});if(IV.mv.length>3000)IV.mv.shift()}
+/* v121 (bug 1 da simulação de 300 pedidos): o teto de 3.000 movimentações
+   descartava as antigas e o CMV/perdas do fechamento encolhiam em dia
+   movimentado. Agora, ao passar do teto, as 1.000 mais antigas são
+   compactadas em resumos por dia+insumo+tipo, preservando as somas.
+   Saldo arredonda em 6 casas (bug 4: orégano ganhava diferença fantasma). */
+function mvCompacta(){
+  if(!Array.isArray(IV.mv)||IV.mv.length<=3000)return;
+  const antigas=IV.mv.slice(0,1000),resto=IV.mv.slice(1000),g=new Map();
+  antigas.forEach(m=>{
+    if(!m||!Number.isFinite(+m.t))return;
+    const dia=new Date(+m.t).toDateString(),chave=dia+'|'+m.id+'|'+m.k;
+    let a=g.get(chave);
+    if(!a){a={t:+m.t,id:m.id,q:0,k:m.k,r:'resumo de movimentações antigas',agg:1};g.set(chave,a)}
+    a.q=Math.round((a.q+(+m.q||0))*1e6)/1e6;if(+m.t<a.t)a.t=+m.t;
+  });
+  IV.mv=[...g.values()].sort((a,b)=>a.t-b.t).concat(resto);
+}
+function sm(id,q,k,r){const p=(IV.p||[]).find(x=>x.id===id);if(!p||!Number.isFinite(+q))return;if(!Array.isArray(IV.mv))IV.mv=[];if(k==='in'&&q>0&&p.fl)delete p.fl;p.q=Math.round(((Number.isFinite(+p.q)?+p.q:0)+q)*1e6)/1e6;IV.mv.push({t:Date.now(),id,q,k,r});mvCompacta()}
 /* ===== Perdas no período: custo total, por motivo e por produto, e quanto pesa no faturamento ===== */
 function perDados(per,now){
   const n=now==null?Date.now():+now,RG=rpRange(per,n,S.pr0,S.pr1),t0=RG.ini,t1=RG.fim,
@@ -4462,6 +4541,14 @@ function vitTela(ag){
       +`<div class="vtb" role="img" aria-label="${FL.map((l,i)=>l+': '+M.fx[i]).join('; ')}">${M.fx.map((n,i)=>n?`<i class="${FK[i]}" style="flex:${n}"></i>`:'').join('')}</div>`
       +FL.map((l,i)=>`<div class="row"><span><i class="vts ${FK[i]}"></i>${l}</span><b>${M.fx[i]} · ${Math.round(M.fx[i]/t3*100)}%</b></div>`).join('')
     :`<p class="mut">Nenhum pedido ficou pronto hoje.</p>`)+`</section>`;
+  /* v121: pizzas por hora da linha (loja/cozinha como um todo) */
+  const pzH=new Map();
+  S.orders.filter(o=>o&&!o.cx&&o.t>=new Date(new Date(D.now).setHours(0,0,0,0)).getTime())
+    .forEach(o=>{const q=(Array.isArray(o.items)?o.items:[]).filter(i=>i&&i.k==='p').reduce((a,i)=>a+(+i.q||0),0);
+      if(q)pzH.set(new Date(o.t).getHours(),(pzH.get(new Date(o.t).getHours())||0)+q)});
+  h+=`<section class="card"><h2>Pizzas por hora — linha da cozinha</h2><p class="mut">Produção da loja/cozinha como um todo (são vários na linha), não de um funcionário. O tempo de preparo é o da makeline, logo acima.</p>`
+    +(pzH.size?bars([...pzH.entries()].sort((a,b)=>a[0]-b[0]).map(([hh,q])=>[hh+'h',q]),v=>f3(v)+' pizzas')
+      :`<p class="mut">Nenhuma pizza vendida hoje ainda.</p>`)+`</section>`;
   /* entrega */
   const wt=E.avg==null||!me?null:E.avg>me?2:E.avg>me*.75?1:0;
   h+=`<section class="card vt"><h2>Tempo de entrega</h2><p class="mut">Do pedido até chegar ao cliente, nas entregas de hoje que já foram concluídas.${me?` Meta: ${f3(me)} min.`:''}</p>`+(E.q
@@ -4488,7 +4575,7 @@ function vitTela(ag){
 }
 function vCaixa(){
   const s=S.cx||'res';
-  return `<div class="seg sm"><button class="${s==='res'?'on':''}" onclick="S.cx='res';draw()">Resumo</button><button class="${s==='vit'?'on':''}" onclick="S.cx='vit';draw()">Sinais vitais</button><button class="${s==='fec'?'on':''}" onclick="S.cx='fec';draw()">Fechamento</button><button class="${s==='dia'?'on':''}" onclick="S.cx='dia';draw()">Fechamento do dia</button><button class="${s==='ven'?'on':''}" onclick="S.cx='ven';draw()">Vendas</button><button class="${s==='pic'?'on':''}" onclick="S.cx='pic';draw()">Horários</button><button class="${s==='cnc'?'on':''}" onclick="S.cx='cnc';draw()">Cancelados</button><button class="${s==='can'?'on':''}" onclick="S.cx='can';draw()">Canais</button><button class="${s==='sug'?'on':''}" onclick="S.cx='sug';draw()">Sugestões</button><button class="${s==='fid'?'on':''}" onclick="S.cx='fid';draw()">Fidelidade</button><button class="${s==='cup'?'on':''}" onclick="S.cx='cup';draw()">Cupons</button><button class="${s==='cal'?'on':''}" onclick="S.cx='cal';draw()">Mapa de calor</button><button class="${s==='mar'?'on':''}" onclick="S.cx='mar';draw()">Margem</button><button class="${s==='sab'?'on':''}" onclick="S.cx='sab';draw()">Sabores</button><button class="${s==='ent'?'on':''}" onclick="S.cx='ent';draw()">Entregas</button><button class="${s==='map'?'on':''}" onclick="S.cx='map';draw()">Mapa</button><button class="${s==='clt'?'on':''}" onclick="S.cx='clt';draw()">Clientes</button><button class="${s==='ina'?'on':''}" onclick="S.cx='ina';draw()">Inativos</button><button class="${s==='luc'?'on':''}" onclick="S.cx='luc';draw()">Lucro</button><button class="${s==='etp'?'on':''}" onclick="S.cx='etp';draw()">Etapas</button></div>`+(s==='etp'?vEtp():s==='vit'?vitTela():s==='fec'?vFec():s==='dia'?(typeof vFechDia==='function'?vFechDia():''):s==='ven'?vVen():s==='pic'?vPico():s==='cnc'?vCnc():s==='can'?vCanais():s==='sug'?vSgr():s==='fid'?vFir():s==='cup'?vCupRep():s==='cal'?vCalor():s==='mar'?vMar():s==='sab'?vSab():s==='luc'?vLuc():s==='ent'?vEnt():s==='map'?vMapa():s==='clt'?vBase():s==='ina'?vIna():vRes());
+  return `<div class="seg sm"><button class="${s==='res'?'on':''}" onclick="S.cx='res';draw()">Resumo</button><button class="${s==='vit'?'on':''}" onclick="S.cx='vit';draw()">Sinais vitais</button><button class="${s==='fec'?'on':''}" onclick="S.cx='fec';draw()">Fechamento</button><button class="${s==='dia'?'on':''}" onclick="S.cx='dia';draw()">Fechamento do dia</button><button class="${s==='ven'?'on':''}" onclick="S.cx='ven';draw()">Vendas</button><button class="${s==='pic'?'on':''}" onclick="S.cx='pic';draw()">Horários</button><button class="${s==='cnc'?'on':''}" onclick="S.cx='cnc';draw()">Cancelados</button><button class="${s==='can'?'on':''}" onclick="S.cx='can';draw()">Canais</button><button class="${s==='sug'?'on':''}" onclick="S.cx='sug';draw()">Sugestões</button><button class="${s==='fid'?'on':''}" onclick="S.cx='fid';draw()">Fidelidade</button><button class="${s==='cup'?'on':''}" onclick="S.cx='cup';draw()">Cupons</button><button class="${s==='cal'?'on':''}" onclick="S.cx='cal';draw()">Mapa de calor</button><button class="${s==='mar'?'on':''}" onclick="S.cx='mar';draw()">Margem</button><button class="${s==='sab'?'on':''}" onclick="S.cx='sab';draw()">Sabores</button><button class="${s==='ent'?'on':''}" onclick="S.cx='ent';draw()">Entregas</button><button class="${s==='map'?'on':''}" onclick="S.cx='map';draw()">Mapa</button><button class="${s==='clt'?'on':''}" onclick="S.cx='clt';draw()">Clientes</button><button class="${s==='ina'?'on':''}" onclick="S.cx='ina';draw()">Inativos</button><button class="${s==='luc'?'on':''}" onclick="S.cx='luc';draw()">Lucro</button><button class="${s==='etp'?'on':''}" onclick="S.cx='etp';draw()">Etapas</button><button class="${s==='eqp'?'on':''}" onclick="S.cx='eqp';draw()">Equipe</button></div>`+(s==='eqp'?(typeof vEquipe==='function'?vEquipe():''):s==='etp'?vEtp():s==='vit'?vitTela():s==='fec'?vFec():s==='dia'?(typeof vFechDia==='function'?vFechDia():''):s==='ven'?vVen():s==='pic'?vPico():s==='cnc'?vCnc():s==='can'?vCanais():s==='sug'?vSgr():s==='fid'?vFir():s==='cup'?vCupRep():s==='cal'?vCalor():s==='mar'?vMar():s==='sab'?vSab():s==='luc'?vLuc():s==='ent'?vEnt():s==='map'?vMapa():s==='clt'?vBase():s==='ina'?vIna():vRes());
 }
 const prd=()=>prd0().filter(o=>!o.cx);
 const prd0=()=>{const r=rpRange(S.pr||'hoje',Date.now(),S.pr0,S.pr1);return S.orders.filter(o=>o&&rpDentro(o.t,r))};
@@ -4570,7 +4657,7 @@ function drDados(ym){
   const t0=new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1).getTime(),t1=new Date(+ym.slice(0,4),+ym.slice(5,7),1).getTime(),
     H=S.orders.filter(o=>o&&!o.cx&&Array.isArray(o.items)&&Number.isFinite(+o.t)&&+o.t>=t0&&+o.t<t1),C=canDados(H).T,imp=CF.dre?CF.dre.imp:0;
   let bruta=0,desc=0,tot=0,ar=0;
-  H.forEach(o=>{bruta+=rpCent(vnSub(o)+vnTx(o));desc+=rpCent(o.cb)+rpCent(o.dc);tot+=rpCent(o.total);if(o.pg===0)ar+=rpCent(o.total)});
+  H.forEach(o=>{bruta+=rpCent(vnSub(o)+vnTx(o)+(+o.servico||0));desc+=rpCent(o.cb)+rpCent(o.dc)+rpCent(o.cup&&o.cup.desc);tot+=rpCent(o.total);if(o.pg===0)ar+=rpCent(o.total)});
   bruta=rpVal(bruta);desc=rpVal(desc);tot=rpVal(tot);ar=rpVal(ar);
   const adj=pr2(bruta-desc-tot),impv=pr2(tot*imp/100),rl=pr2(tot-impv),cmv=pr2(C.cv),perd=drPerda(t0,t1),lb=pr2(rl-cmv-perd),
     cm=pr2(C.cm),tx=pr2(C.tx),mt=pr2(acTx(t0,t1)),dv=pr2(cm+tx+mt),mc=pr2(lb-dv),L=drLista(ym),
@@ -4579,7 +4666,7 @@ function drDados(ym){
 }
 /* linhas: [texto, valor, tipo] tipo: t = título de grupo, s = subtotal/total, n = linha, i = informação */
 function drLinhas(D){
-  const L=[['Receita bruta (itens + taxa de entrega)',D.bruta,'s'],['(−) Descontos e combos',-D.desc,'n']];
+  const L=[['Receita bruta (itens + taxa de entrega + serviço de mesa)',D.bruta,'s'],['(−) Descontos, combos e cupons',-D.desc,'n']];
   if(Math.abs(D.adj)>=.01)L.push(['(±) Outros ajustes de pedidos',-D.adj,'n']);
   L.push(['(−) Impostos'+(D.imp?' ('+pctf(D.imp)+' do faturamento)':' (não informado)'),-D.impv,'n'],['Receita líquida',D.rl,'s'],
     ['(−) Custo dos ingredientes (CMV)',-D.cmv,'n'],['(−) Perdas de estoque',-D.perd,'n'],['Lucro bruto',D.lb,'s'],
@@ -6829,12 +6916,30 @@ function fechEtapa(n){
 const fechOrds=(ini,fim)=>S.orders.filter(o=>o&&!o.cx&&o.t>=ini&&o.t<(fim||Infinity));
 /* --- etapa 1: mapa completo do CMV --- */
 function fechCmv(d){
+  /* v121: uso IDEAL sai dos itens dos pedidos do turno (mesma conta da
+     DRE), não das movimentações — o teto de IV.mv encolhia o CMV em dia
+     movimentado (bug 1 da simulação de 300 pedidos). Baixas com motivo
+     que não são venda (pré-produção, edição de pedido pronto) entram como
+     uso extra. Sem consumo nos pedidos (dado antigo/manual), volta para
+     as movimentações, como antes. Uso REAL só existe depois da contagem:
+     ideal + perdas registradas - diferença da contagem. */
   const fim=Date.now(),H=fechOrds(d.ini,fim),vendas=rpSoma(H.map(o=>o.total));
   const mv=(IV.mv||[]).filter(m=>m&&Number.isFinite(+m.t)&&+m.t>=d.ini&&+m.t<=fim);
   const ct=d.contOk&&IV.ct&&IV.ct.t>=d.ini?new Map((IV.ct.it||[]).map(x=>[x.id,x])):null;
+  const idealPed=new Map(),extra=new Map(),usoMv=new Map();
+  H.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>(i&&Array.isArray(i.u)?i.u:[]).forEach(x=>{
+    if(Array.isArray(x))idealPed.set(x[0],(idealPed.get(x[0])||0)+(+x[1]||0)*(+i.q||0));
+  })));
+  mv.filter(m=>m.k==='use').forEach(m=>{
+    usoMv.set(m.id,(usoMv.get(m.id)||0)-(+m.q||0));
+    if(m.r&&!/resumo de movimentações/.test(m.r))extra.set(m.id,(extra.get(m.id)||0)-(+m.q||0));
+  });
+  const totalIdealPed=[...idealPed.values()].reduce((a,v)=>a+Math.abs(v),0)
+    +[...extra.values()].reduce((a,v)=>a+Math.abs(v),0);
+  const usaMv=totalIdealPed<=0;
   const rows=(IV.p||[]).filter(p=>!ivOff(p)).map(p=>{
     const mm=mv.filter(m=>m.id===p.id);
-    const uso=-mm.filter(m=>m.k==='use').reduce((a,m)=>a+(+m.q||0),0);
+    const uso=usaMv?(usoMv.get(p.id)||0):(idealPed.get(p.id)||0)+(extra.get(p.id)||0);
     const perda=-mm.filter(m=>m.k==='waste').reduce((a,m)=>a+(+m.q||0),0);
     const entrada=mm.filter(m=>m.k==='in').reduce((a,m)=>a+(+m.q||0),0);
     const esperado=ct&&ct.has(p.id)?+ct.get(p.id).s:(Number.isFinite(+p.q)?+p.q:0);
@@ -6843,7 +6948,12 @@ function fechCmv(d){
     const dif=contado==null?null:Math.round((contado-esperado)*1000)/1000;
     const custo=+p.c>0?+p.c:0;
     const disp=(contado==null?esperado:contado)+uso+perda;
-    return {id:p.id,n:p.n,u:p.u,uso:Math.round(uso*1000)/1000,perda:Math.round(perda*1000)/1000,entrada:Math.round(entrada*1000)/1000,
+    const real=contado==null?null:Math.max(0,Math.round((uso+perda-dif)*1000)/1000);
+    return {id:p.id,n:p.n,u:p.u,uso:Math.round(uso*1000)/1000,ideal:Math.round(uso*1000)/1000,real,
+      desvioPct:real==null||!(uso>0)?null:Math.round((real-uso)/uso*1000)/10,
+      desvioValor:real==null?null:pr2((real-uso)*custo),
+      idealValor:pr2(uso*custo),realValor:real==null?null:pr2(real*custo),
+      perda:Math.round(perda*1000)/1000,entrada:Math.round(entrada*1000)/1000,
       esperado,contado,dif,custo,usoValor:pr2(uso*custo),perdaValor:pr2(perda*custo),
       difValor:dif==null?null:pr2(dif*custo),valorEstoque:pr2((contado==null?esperado:contado)*custo),
       pctUso:disp>0?Math.round(uso/disp*1000)/10:null,
@@ -6852,7 +6962,12 @@ function fechCmv(d){
   const cmv=rpSoma(rows.map(r=>r.usoValor)),perdas=rpSoma(rows.map(r=>r.perdaValor));
   const difCont=rpSoma(rows.filter(r=>r.difValor!=null).map(r=>r.difValor));
   const cmvAjustado=pr2(cmv+perdas-difCont);
-  return {rows,vendas,pedidos:H.length,cmv,perdas,difCont,cmvAjustado,
+  /* auto-auditoria: CMV do fechamento x CMV da DRE no mesmo período */
+  const cmvDre=typeof canDados==='function'?canDados(H).T.cv:cmv;
+  const auditoria={cmvFech:cmv,cmvDre,dif:pr2(cmv-cmvDre),
+    tolerancia:Math.max(1,pr2(vendas*0.005)),
+    alerta:Math.abs(pr2(cmv-cmvDre))>Math.max(1,pr2(vendas*0.005))};
+  return {rows,vendas,pedidos:H.length,cmv,perdas,difCont,cmvAjustado,auditoria,usaMv,
     cmvPct:vendas>0?Math.round(cmv/vendas*1000)/10:null,
     cmvAjustadoPct:vendas>0?Math.round(cmvAjustado/vendas*1000)/10:null,
     valorEstoque:rpSoma(rows.map(r=>r.valorEstoque)),
@@ -6957,6 +7072,8 @@ function fechAlertas(d,C,V,M){
   const val=typeof vcLista==='function'?vcLista().filter(x=>x.d<=3):[];
   if(val.length)a.push('Validade vencendo: '+val.slice(0,5).map(x=>x.p.n).join(', ')+'.');
   if(C.cmvPct!=null&&C.cmvPct>CF.mg.t)a.push('CMV de '+f3(C.cmvPct)+'% acima da meta de '+f3(CF.mg.t)+'%.');
+  if(C.auditoria&&C.auditoria.alerta)a.push('CMV do fechamento ('+R(C.auditoria.cmvFech)+') divergiu do CMV da DRE ('+R(C.auditoria.cmvDre)+') em '+R(Math.abs(C.auditoria.dif))+': confira fichas e contagem.');
+  (d.assumidas||[]).forEach(x=>a.push('Pendência assumida no fechamento: '+x+'.'));
   if(M.pend.length)a.push('Acerto de motoboy pendente: '+M.pend.map(g=>g.m).join(', ')+'.');
   if(M.sem)a.push(M.sem+(M.sem===1?' entrega sem motoboy anotado':' entregas sem motoboy anotado')+'.');
   return a;
@@ -6966,6 +7083,9 @@ function fechRetrato(d){
   const vit=typeof vitDados==='function'?vitDados():null;
   return {id:d.id,t:Date.now(),dia:d.dia,ini:d.ini,por:String(S.u.n||'').slice(0,40),
     pedidos:V.pedidos,vendas:V.tot,ticket:V.ticket,cmv:C.cmvAjustado,cmvPct:C.cmvAjustadoPct,
+    cmvDre:C.auditoria?C.auditoria.cmvDre:null,
+    sobrou:pr2(V.tot-C.cmvAjustado-(typeof canDados==='function'?canDados(fechOrds(d.ini,Date.now())).T.cm+canDados(fechOrds(d.ini,Date.now())).T.tx:0)-M.tx),
+    assumidas:(d.assumidas||[]).slice(0,8),
     perdas:C.perdas,difCont:C.difCont,caixaEsp:G.e,caixaCont:G.cd,motoQ:M.q,motoTx:M.tx,backup:0,
     alertas:fechAlertas(d,C,V,M),
     estoque:C.rows.slice(0,120).map(r=>({n:r.n,u:r.u,usado:r.uso,pct:r.pctUso,ficou:r.contado==null?r.esperado:r.contado,valor:r.valorEstoque,dif:r.dif==null?0:r.dif})),
@@ -10509,8 +10629,13 @@ function mesaFechar(id){
   if(!m.itens.length)return {ok:0,erro:'Mesa sem itens: lance algo ou junte/cancele com o gerente.'};
   const t=mesaTotais(m);
   if(t.falta>0.01)return {ok:0,erro:'Ainda faltam '+R(t.falta)+' para fechar a mesa '+m.nome+'.'};
-  const forma=(m.pagamentos[m.pagamentos.length-1]||{}).forma||'Dinheiro';
-  const pedido={n:++S.seq,t:Date.now(),items:m.itens.map(i=>({name:i.name,price:i.price,q:i.q,k:'',u:i.u||[]})),type:'No local',ref:m.cli,addr:'Mesa '+m.nome,bairro:'',op:m.garcom||'',pay:forma,pg:1,total:t.total,cb:0,paid:t.pago,tx:0,st:2,mesa:m.nome,...(t.serv?{servico:t.serv}:{})};
+  /* v121 (bug 2 da simulação): pagamentos parciais da mesa viram sp
+     agregado por forma, para caixa/DRE conferirem forma a forma. */
+  const porForma={};m.pagamentos.forEach(p=>{const f=['Dinheiro','Pix','Cartão'].includes(p.forma)?p.forma:'Dinheiro';porForma[f]=Math.round(((porForma[f]||0)+p.valor)*100)/100});
+  const formas=Object.entries(porForma).filter(([,v])=>v>0);
+  const forma=formas.length?formas[0][0]:'Dinheiro';
+  const sp=formas.length>1?formas:null;
+  const pedido={n:++S.seq,t:Date.now(),...(m.aberta?{tai:m.aberta}:{}),items:m.itens.map(i=>({name:i.name,price:i.price,q:i.q,k:'',u:i.u||[]})),type:'No local',ref:m.cli,addr:'Mesa '+m.nome,bairro:'',op:m.garcom||'',pay:forma,pg:1,total:t.total,cb:0,paid:t.pago,tx:0,st:2,mesa:m.nome,...(sp?{sp}:{}),...(t.serv?{servico:t.serv}:{})};
   S.orders.unshift(pedido);
   m.itens.forEach(c=>(c.u||[]).forEach(x=>{if(typeof sm==='function')sm(x[0],-x[1]*c.q,'use')}));
   m.fechada=Date.now();
@@ -10995,6 +11120,388 @@ function vMigracao(){
   </section>`;
 }
 gestaoSecoes.push(vMigracao);
+/* ===== v121: fechamento de turno guiado em 2 páginas =====
+   Aprovado pelo Renan em 18/12/2026, com ajustes sobre o desenho:
+   página 1 = o turno em números (veredito, vendas por hora em destaque,
+   gráficos, auto-auditoria CMV fechamento x DRE); página 2 = conferência
+   guiada (contar caixa, conferir motoboys/entregas, contar insumos,
+   registrar perdas) + gráfico uso IDEAL (verde, pela ficha) x uso REAL
+   (vermelho, pela contagem) por ingrediente, com % de desvio, valores
+   em quantidade e R$, e sugestões automáticas em linguagem de dono.
+   Reaproveita o rascunho/retrato/backup da v111 (14b): nada de função
+   removida, chaves iguais, campos novos opcionais no rascunho. */
+function ftDados(d){
+  const fim=Date.now(),H=fechOrds(d.ini,fim),C=fechCmv(d),V=fechVendas(d),M=fechMoto(d);
+  const canais=typeof canDados==='function'?canDados(H):{T:{cm:0,tx:0,cv:C.cmv},L:[]};
+  const G=fcFig(H);
+  const sobrou=pr2(V.tot-C.cmvAjustado-canais.T.cm-canais.T.tx-M.tx);
+  const cancelados=S.orders.filter(o=>o&&o.cx&&o.t>=d.ini&&o.t<fim).length;
+  const horasMap=new Map();
+  H.forEach(o=>{const h=new Date(o.t).getHours();const a=horasMap.get(h)||{h,q:0,vC:0};a.q++;a.vC+=rpCent(o.total);horasMap.set(h,a)});
+  const hs=[...horasMap.keys()].sort((a,b)=>a-b),horas=[];
+  if(hs.length)for(let h=hs[0];h<=hs[hs.length-1];h++)horas.push(horasMap.get(h)||{h,q:0,vC:0});
+  const pico=horas.reduce((m,x)=>x.vC>(m?m.vC:-1)?x:m,null);
+  const itens=new Map();
+  H.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{if(i&&i.name)itens.set(i.name,(itens.get(i.name)||0)+(+i.q||0))}));
+  const maisVendidos=[...itens.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const caixaDif=G.cd==null?null:pr2(G.cd-G.e);
+  return {H,C,V,M,G,canais,sobrou,cancelados,horas,pico,maisVendidos,caixaDif,
+    meta:(CF.mg&&+CF.mg.t)||30};
+}
+function ftPendencias(d){
+  const p=[];
+  if(!d.feitas.includes(2))p.push('contar o caixa');
+  if(!d.feitas.includes(3))p.push('conferir motoboys e entregas');
+  if(!d.contOk)p.push('contar os insumos');
+  if(!d.perdasOk)p.push('registrar as perdas do turno');
+  if(!d.deslogarOk)p.push('confirmar a trava e o deslogar geral');
+  return p;
+}
+function ftSugestoes(C){
+  const out=[];
+  const rows=(C.rows||[]).filter(r=>r.real!=null&&(r.ideal>0||r.real>0))
+    .sort((a,b)=>Math.abs(b.desvioValor||0)-Math.abs(a.desvioValor||0));
+  rows.forEach(r=>{
+    if(r.desvioPct!=null&&(r.desvioPct>=15||r.desvioValor>=100)&&r.desvioValor>=5)
+      out.push(r.n+' '+f3(r.desvioPct)+'% acima do ideal ('+R(r.desvioValor)+' a mais no turno): confira porcionamento, perdas não registradas, cancelamentos sem devolução ou ficha técnica desatualizada. São hipóteses para conferir, não certeza.');
+    else if(r.desvioPct!=null&&(r.desvioPct<=-15||r.desvioValor<=-100)&&r.desvioValor<=-5)
+      out.push(r.n+' '+f3(Math.abs(r.desvioPct))+'% abaixo do ideal ('+R(Math.abs(r.desvioValor))+' a menos): pode ser porcionamento menor que a ficha, ficha superestimada ou contagem para reconferir.');
+    if(r.perdaValor>=20&&r.idealValor>0&&r.perdaValor>=r.idealValor*0.1)
+      out.push('Perdas de '+r.n+' somaram '+R(r.perdaValor)+' no turno: vale olhar o motivo mais repetido e o preparo.');
+  });
+  if(!(C.rows||[]).some(r=>r.real!=null)&&(C.rows||[]).some(r=>r.ideal>0))
+    out.push('Conte os insumos na conferência para revelar o uso real de cada ingrediente: sem contagem, só aparece o ideal da ficha.');
+  return out.slice(0,6);
+}
+function ftPagina(n){
+  const d=fechAtual();S.fechPag=n===2?2:1;
+  if(d){d.pag=S.fechPag;fechGrava()}
+  draw();
+}
+function ftComecar(){fechIniciar();S.fechPag=1;draw()}
+function ftCheck(passo){
+  const d=fechAtual();if(!d)return;
+  if(passo==='caixa'){if(!d.feitas.includes(2))d.feitas.push(2);S.fechErro='';fechGrava();draw();tOk('Caixa conferido.')}
+  else if(passo==='moto'){
+    const M=fechMoto(d);
+    if(M.pend.length&&!d.motoPendOk){S.fechErro='Ainda há acerto pendente de '+M.pend.map(g=>g.m).join(', ')+'. Feche o acerto ou marque que fica para o próximo dia.';return draw()}
+    if(!d.feitas.includes(3))d.feitas.push(3);S.fechErro='';fechGrava();draw();tOk('Motoboys e entregas conferidos.');
+  }
+  else if(passo==='perdas'){d.perdasOk=1;S.fechErro='';fechGrava();draw();tOk('Perdas do turno conferidas.')}
+}
+function ftPerda(){
+  const d=fechAtual();if(!d)return;
+  const id=+gv('ft-per-prod'),q=FC_VAL.qtd(gv('ft-per-qtd'),{obrig:1,min:0.001}),motivo=gv('ft-per-motivo')||'Outro';
+  const p=(IV.p||[]).find(x=>x.id===id);
+  if(!p){S.fechErro='Escolha o produto da perda.';return draw()}
+  if(!q.ok){S.fechErro='Informe a quantidade perdida (maior que zero).';return draw()}
+  sm(id,-q.valor,'waste',motivo);
+  hist('estoque','Perda do turno: '+f3(q.valor)+' '+p.u+' de '+p.n+' ('+motivo+')');
+  S.fechErro='';fechGrava();draw();tOk('Perda registrada: '+f3(q.valor)+' '+p.u+' de '+p.n+'.');
+}
+function ftFechar(){
+  const d=fechAtual();if(!d||!fechPode())return;
+  const pend=ftPendencias(d);
+  if(pend.length&&!S.ftAssumir){
+    S.fechErro='Falta conferir: '+pend.join(', ')+'. Termine a conferência ou marque que assume as pendências.';
+    return draw();
+  }
+  const concluir=async()=>{
+    if(pend.length){
+      d.assumidas=pend.slice(0,8);
+      [1,2,3].forEach(n=>{if(!d.feitas.includes(n))d.feitas.push(n)});
+      d.perdasOk=1;d.deslogarOk=1;
+      hist('caixa','Fechou o turno assumindo pendências: '+pend.join(', ')+'.');
+      fechGrava();
+    }
+    S.ftAssumir=0;
+    await fechConcluir();
+    if(!fechAtual())ftTravarDeslogar();
+  };
+  if(pend.length)return ask('Fechar o turno assumindo estas pendências? '+pend.join(', ')+'. Fica registrado no retrato do turno.',concluir);
+  return concluir();
+}
+function ftResumoLinhas(r){
+  const linhas=[['Turno de',fcDf(r.dia)],['Pedidos',String(r.pedidos)],['Vendeu',R(r.vendas)],
+    ['Ticket médio',R(r.ticket)],['CMV ajustado',R(r.cmv)+(r.cmvPct==null?'':' ('+f3(r.cmvPct)+'%)')]];
+  if(r.cmvDre!=null)linhas.push(['CMV pela DRE',R(r.cmvDre)]);
+  if(r.sobrou!=null)linhas.push(['Sobrou (depois de ingredientes e taxas)',R(r.sobrou)]);
+  linhas.push(['Perdas',R(r.perdas)],['Caixa esperado × contado',R(r.caixaEsp)+' × '+(r.caixaCont==null?'não informado':R(r.caixaCont))],
+    ['Motoboys',r.motoQ+' entregas · taxas '+R(r.motoTx)]);
+  (r.canais||[]).forEach(c=>linhas.push(['Canal '+c.n,R(c.v)]));
+  (r.assumidas||[]).forEach(a=>linhas.push(['Pendência assumida',a]));
+  (r.alertas||[]).forEach(a=>linhas.push(['Alerta',a]));
+  return linhas;
+}
+function ftResumoPrint(id){
+  const r=fechHist().find(x=>x.id===id);if(!r)return;
+  S.rpp={t:'Fast Checkout — resumo do turno de '+fcDf(r.dia),l:ftResumoLinhas(r)};S.rpc=0;draw();
+}
+function ftResumoWhats(id){
+  const r=fechHist().find(x=>x.id===id);if(!r)return '';
+  return 'https://wa.me/?text='+encodeURIComponent(rpResumoTxt('Fast Checkout — resumo do turno de '+fcDf(r.dia),ftResumoLinhas(r)));
+}
+function ftVeredito(d,T){
+  const C=T.C,V=T.V,alerta=C.auditoria&&C.auditoria.alerta;
+  const olhar=[];
+  if(alerta)olhar.push('CMV do fechamento divergiu da DRE');
+  if(C.cmvAjustadoPct!=null&&C.cmvAjustadoPct>T.meta)olhar.push('CMV acima da meta de '+f3(T.meta)+'%');
+  if(T.caixaDif!=null&&Math.abs(T.caixaDif)>=0.01)olhar.push('caixa com diferença de '+R(Math.abs(T.caixaDif)));
+  if(T.M.pend.length)olhar.push('acerto de motoboy pendente');
+  const frase=!V.pedidos?'Turno sem vendas registradas ainda.'
+    :olhar.length?'Atenção: '+olhar.join('; ')+'.'
+    :'Turno saudável: números conferindo e CMV dentro da meta.';
+  let h=`<section class="card"><h2>1 · O veredito do turno</h2>
+  <div class="ft-veredito">
+    <div class="ft-num"><small>Vendeu</small><b>${R(V.tot)}</b><span class="mut">${V.pedidos} pedido${V.pedidos===1?'':'s'} válido${V.pedidos===1?'':'s'}${T.cancelados?' · '+T.cancelados+' cancelado'+(T.cancelados===1?'':'s'):''} · ticket médio ${R(V.ticket)}</span></div>
+    <div class="ft-num"><small>Sobrou depois de ingredientes e taxas</small><b>${R(T.sobrou)}</b><span class="mut">antes das contas fixas (aluguel, folha)${V.tot>0?' · '+f3(Math.round(T.sobrou/V.tot*1000)/10)+'% do que vendeu':''}</span></div>
+    <div class="ft-num"><small>CMV do turno</small><b>${C.cmvAjustadoPct==null?'—':f3(C.cmvAjustadoPct)+'%'}</b><span class="mut">meta de ${f3(T.meta)}% · ${R(C.cmvAjustado)} em ingredientes${d.contOk?' (com a contagem)':' (pela ficha, sem contagem ainda)'}</span></div>
+  </div>
+  <p><b>${esc(frase)}</b></p>
+  <span class="ft-chip ${T.caixaDif===0?'ok':'olhar'}">${T.caixaDif===null?'Caixa ainda não contado':T.caixaDif===0?'✓ Caixa conferiu exato':'⚠ Caixa com diferença de '+R(Math.abs(T.caixaDif))}</span>
+  <span class="ft-chip ${olhar.length?'olhar':'ok'}">${olhar.length?'⚠ '+olhar.length+(olhar.length===1?' coisa':' coisas')+' para olhar':'✓ Nada para olhar'}</span>
+  </section>`;
+  if(alerta)h+=`<div class="ft-alerta" role="alert"><b>⚠ A tela se auditou antes de dar o verde.</b><br>
+  O CMV do fechamento (${R(C.auditoria.cmvFech)}) divergiu do CMV da DRE (${R(C.auditoria.cmvDre)}) em ${R(Math.abs(C.auditoria.dif))} no mesmo turno. Confira fichas técnicas, itens sem consumo cadastrado e a contagem antes de fechar.</div>`;
+  return h;
+}
+function ftPagina1(d,T){
+  const C=T.C,V=T.V;
+  let h=ftVeredito(d,T);
+  const maxH=Math.max(1,...T.horas.map(x=>x.vC));
+  h+=`<section class="card"><h2>Vendas por hora</h2>${T.horas.length?`<div class="ft-horas" role="img" aria-label="Gráfico de vendas por hora">${T.horas.map(x=>`<div class="ft-hora${T.pico&&x.h===T.pico.h&&x.vC>0?' pico':''}"><b>${x.vC?R(rpVal(x.vC)):''}</b><i style="height:${Math.max(4,Math.round(x.vC/maxH*110))}px"></i><small>${x.h}h</small><small>${x.q} ped.</small></div>`).join('')}</div><p class="mut">A barra vermelha é a hora que mais vendeu${T.pico?' ('+T.pico.h+'h, '+R(rpVal(T.pico.vC))+')':''}.</p>`:'<p class="mut">Sem vendas neste turno ainda.</p>'}</section>`;
+  const pctMeta=C.cmvAjustadoPct==null?0:Math.min(100,C.cmvAjustadoPct/Math.max(T.meta*1.5,1)*100);
+  const posMeta=Math.min(100,T.meta/Math.max(T.meta*1.5,1)*100);
+  h+=`<section class="card"><h2>Termômetro do CMV</h2>
+  <div class="row"><span>CMV do turno</span><b>${C.cmvAjustadoPct==null?'—':f3(C.cmvAjustadoPct)+'%'}</b></div>
+  <div class="ft-termo" role="img" aria-label="CMV contra a meta"><i class="${C.cmvAjustadoPct!=null&&C.cmvAjustadoPct>T.meta?'estourou':''}" style="width:${pctMeta}%"></i><em style="left:${posMeta}%"></em></div>
+  <p class="mut">A marquinha preta é a meta de ${f3(T.meta)}%. ${C.cmvAjustadoPct==null?'Sem vendas para medir.':C.cmvAjustadoPct>T.meta?'Passou da meta: veja o ideal × real na página 2.':'Dentro da meta.'}</p>
+  ${kpi('CMV pela ficha (ideal)',R(C.cmv)+(C.cmvPct==null?'':' · '+f3(C.cmvPct)+'%'))}
+  ${kpi('CMV pela DRE (mesmo turno)',R(C.auditoria?C.auditoria.cmvDre:C.cmv))}
+  ${kpi('Perdas registradas',R(C.perdas))}</section>`;
+  h+=fechGrafico('Canais de venda',V.canais.map(c=>[c.n,c.v]));
+  h+=fechGrafico('Formas de pagamento',V.pagamentos.map(c=>[c.n,c.v]));
+  h+=fechGrafico('Tipos de pedido',V.tipos.map(c=>[c.n,c.v]));
+  h+=`<section class="card"><h2>Mais vendidos do turno</h2>${T.maisVendidos.length?bars(T.maisVendidos,v=>f3(v)+'×'):'<p class="mut">Nada vendido ainda.</p>'}</section>`;
+  const dif7=V.tot7>0?Math.round((V.tot/V.tot7-1)*100):null;
+  h+=`<section class="card"><h2>Contra o mesmo dia da semana passada</h2>
+  ${kpi('Hoje',R(V.tot)+' · '+V.pedidos+' pedidos')}
+  ${kpi('Semana passada, até o mesmo horário',R(V.tot7)+' · '+V.pedidos7+' pedidos')}
+  <p class="mut">${dif7==null?'Sem histórico da semana passada para comparar.':dif7===0?'Igual à semana passada.':(dif7>0?'▲ ':'▼ ')+Math.abs(dif7)+'% em faturamento contra a semana passada.'}</p>
+  <button class="go" style="width:100%" onclick="ftPagina(2)">Ir para a conferência e o ideal × real →</button></section>`;
+  return h;
+}
+function ftGraficoIdealReal(C){
+  const rows=(C.rows||[]).filter(r=>r.ideal>0||(r.real||0)>0)
+    .sort((a,b)=>Math.abs(b.desvioValor||0)-Math.abs(a.desvioValor||0)||b.idealValor-a.idealValor);
+  if(!rows.length)return '<section class="card"><h2>Uso ideal × uso real por ingrediente</h2><p class="mut">Nenhum ingrediente saiu pelas fichas neste turno. Preencha as fichas técnicas para o gráfico nascer.</p></section>';
+  const max=Math.max(0.001,...rows.flatMap(r=>[r.ideal,r.real||0]));
+  const linha=(r)=>{
+    const pct=r.desvioPct==null?'<span class="pct">conte para revelar</span>'
+      :`<span class="pct ${r.desvioPct>=5?'acima':r.desvioPct<=-5?'abaixo':'ok'}">${r.desvioPct>0?'+':''}${f3(r.desvioPct)}% ${r.desvioPct>=5?'acima':r.desvioPct<=-5?'abaixo':'no ideal'}</span>`;
+    return `<div class="ft-ir"><div class="nome"><b>${esc(r.n)}</b>${pct}<br><small class="mut">ideal ${f3(r.ideal)} ${esc(r.u)} (${R(r.idealValor)})${r.real==null?'':' · real '+f3(r.real)+' '+esc(r.u)+' ('+R(r.realValor)+')'}${r.desvioValor?' · diferença '+R(Math.abs(r.desvioValor)):''}</small></div>
+    <div class="ft-barras">
+      <div class="ft-linha"><span>Ideal</span><i class="ideal" style="width:${Math.max(1,Math.round(r.ideal/max*100))}%"></i><b>${f3(r.ideal)} ${esc(r.u)}</b></div>
+      <div class="ft-linha"><span>Real</span>${r.real==null?'<b class="mut">aguardando contagem</b>':`<i class="real" style="width:${Math.max(1,Math.round(r.real/max*100))}%"></i><b>${f3(r.real)} ${esc(r.u)}</b>`}</div>
+    </div></div>`;
+  };
+  return `<section class="card"><h2>Uso ideal × uso real por ingrediente</h2>
+  <div class="ft-legenda"><span><i style="background:#2e9e52"></i>Ideal — era para ter usado (pela ficha)</span><span><i style="background:#c1271b"></i>Real — foi usado de verdade (pela contagem)</span></div>
+  <p class="mut">Ordenado pelo maior desvio em R$. A porcentagem ao lado de cada ingrediente é quanto o real passou (ou ficou abaixo) do ideal.</p>
+  ${rows.map(linha).join('')}</section>`;
+}
+function ftPagina2(d,T){
+  const C=T.C,M=T.M,pend=ftPendencias(d);
+  const passo=(n,titulo,feito,corpo)=>`<div class="ft-passo${feito?' feito':''}"><h3><span>${n}. ${titulo}</span><span class="ft-status ${feito?'ok':'falta'}">${feito?'feito ✓':'falta'}</span></h3>${corpo}</div>`;
+  const inp=(f,t)=>`<label class="fl">${t}<input type="number" step="0.01" min="0" inputmode="decimal" data-vld="moeda" value="${esc(FC[f]==null?'':FC[f])}" oninput="fci('${f}',this.value)"></label>`;
+  let h='<section class="card"><h2>2 · Conferência guiada — um passo por vez</h2><p class="mut">Termine os cinco passos e o botão de fechar o turno libera. Contar o caixa sem olhar o esperado (caixa cego) evita conferir “de cabeça”.</p>';
+  h+=passo(1,'Contar o caixa',d.feitas.includes(2),
+    inp('din','Dinheiro contado no caixa')+inp('car','Total da maquininha (cartão)')+inp('pix','Total recebido no Pix')
+    +'<div id="ft-fcr">'+fcRes()+'</div>'
+    +`<button class="go" style="width:100%;margin-top:8px" onclick="ftCheck('caixa')">${d.feitas.includes(2)?'Caixa conferido ✓':'Conferi o caixa'}</button>`);
+  const emR=S.orders.filter(o=>!o.ar&&!o.cx&&o.type==='Entrega'&&o.st===1&&o.ts&&o.mb);
+  h+=passo(2,'Conferir motoboys e entregas',d.feitas.includes(3),
+    kpi('Acertos feitos no turno',M.feitos.length+' · '+M.q+' entregas · taxas '+R(M.tx))
+    +(M.sem?`<p class="err">${M.sem} ${M.sem===1?'entrega concluída sem motoboy anotado fica':'entregas concluídas sem motoboy anotado ficam'} fora do acerto.</p>`:'')
+    +(M.pend.length?'<p class="mut">Acerto pendente: feche aqui mesmo ou deixe para o próximo dia.</p>'+M.pend.map((g,i)=>vAcC(g,i,emR)).join('')
+      +`<label class="chk"><input type="checkbox" ${d.motoPendOk?'checked':''} onchange="fechAtual().motoPendOk=this.checked?1:0;fechGrava();draw()"> Deixar o acerto pendente para o próximo dia (fica registrado)</label>`
+      :'<p class="okc">Nenhum acerto pendente.</p>')
+    +`<button class="go" style="width:100%;margin-top:8px" onclick="ftCheck('moto')">${d.feitas.includes(3)?'Motoboys conferidos ✓':'Conferi motoboys e entregas'}</button>`);
+  h+=passo(3,'Contar os insumos',!!d.contOk,
+    `<p class="mut">Conte o que sobrou de cada ingrediente. É essa contagem que revela o uso real no gráfico abaixo. ${d.contOk?'Contagem registrada: o saldo contado vira o inicial do próximo turno.':'Nada é ajustado até tocar em Registrar contagem.'}</p>`
+    +C.rows.map(r=>`<div class="fech-item"><div><b>${esc(r.n)}</b><br><small class="mut">ideal do turno ${f3(r.ideal)} ${esc(r.u)} (${R(r.idealValor)}) · esperado no estoque ${f3(r.esperado)} ${esc(r.u)}${r.dif==null?'':' · diferença '+(r.dif>0?'+':'')+f3(r.dif)+' ('+R(r.difValor)+')'}</small></div>
+      <label class="fl fech-cont">Contado (${esc(r.u)})<input type="number" step="0.001" min="0" inputmode="decimal" ${d.contOk?'disabled':''} value="${esc(d.cont[r.id]==null?(r.contado==null?'':r.contado):d.cont[r.id])}" oninput="fechContIn(${r.id},this.value)"></label></div>`).join('')
+    +(d.contOk?'<p class="okc">Insumos contados ✓</p>'
+      :`<p class="mut">Contados: ${C.contados} de ${C.rows.length}.</p><div class="nv"><button class="back" onclick="fechContPreencher()">Preencher restantes com o saldo do sistema</button><button class="go" onclick="fechContRegistrar()">Registrar contagem</button></div>`));
+  const perdasTurno=(IV.mv||[]).filter(m=>m&&m.k==='waste'&&+m.t>=d.ini);
+  h+=passo(4,'Registrar as perdas do turno',!!d.perdasOk,
+    (perdasTurno.length?perdasTurno.slice(-8).map(m=>{const p=(IV.p||[]).find(x=>x.id===m.id);
+      return `<div class="row"><span>${esc(p?p.n:'Produto')} · ${esc(m.r||'sem motivo')}</span><b>${f3(-m.q)} ${esc(p?p.u:'')}</b></div>`}).join('')
+      +kpi('Total de perdas do turno',R(C.perdas))
+      :'<p class="mut">Nenhuma perda registrada neste turno ainda.</p>')
+    +`<div class="row"><select id="ft-per-prod" aria-label="Produto perdido">${(IV.p||[]).filter(p=>!ivOff(p)).map(p=>`<option value="${p.id}">${esc(p.n)} (${esc(p.u)})</option>`).join('')}</select>
+      <input id="ft-per-qtd" type="number" step="0.001" min="0" inputmode="decimal" placeholder="Qtd. perdida" aria-label="Quantidade perdida">
+      <select id="ft-per-motivo" aria-label="Motivo da perda">${['Queimada','Erro no preparo','Vencido','Caiu ou estragou','Outro'].map(r=>`<option>${r}</option>`).join('')}</select>
+      <button class="back" onclick="ftPerda()">Registrar perda</button></div>
+      <button class="go" style="width:100%;margin-top:8px" onclick="ftCheck('perdas')">${d.perdasOk?'Perdas conferidas ✓':'Conferi as perdas (inclusive se não houve)'}</button>`);
+  h+=passo(5,'Travar e deslogar todo mundo',!!d.deslogarOk,
+    `<p class="mut">Último passo, ao finalizar o caixa: o sistema <b>trava, desloga todos os usuários</b>, zera os parâmetros do turno e volta para a tela de login, limpo para o próximo turno. O retrato e o resumo de 1 página ficam arquivados e aparecem ao entrar de novo.${typeof devOn==='function'&&devOn()?' No modo desenvolvimento sem senha, volta para a tela inicial limpa mantendo o aviso.':''}</p>
+    <label class="chk"><input type="checkbox" ${d.deslogarOk?'checked':''} onchange="fechAtual().deslogarOk=this.checked?1:0;fechGrava();draw()"> Entendi: ao fechar o turno, todo mundo sai e o sistema trava para o próximo turno</label>`);
+  h+='</section>';
+  h+=ftGraficoIdealReal(C);
+  const sug=ftSugestoes(C);
+  if(sug.length)h+='<section class="card"><h2>Sugestões para especificar as divergências</h2>'
+    +sug.map(s=>`<div class="ft-sug">${esc(s)}</div>`).join('')
+    +'<p class="mut">Sugestões automáticas por regra local, a partir do desvio: ajudam a investigar, não apontam culpado.</p></section>';
+  /* detalhe do graduado, dobrado */
+  const ocorr=(typeof rm==='function'?rm().ocorr:[]).filter(o=>o.t>=d.ini);
+  h+=`<details class="ft-grad"><summary>Detalhe do graduado — DRE do turno, CMV item a item, sangrias e ocorrências</summary>
+  ${kpi('Receita do turno',R(T.V.tot))}
+  ${kpi('(−) CMV ideal (ficha)',R(C.cmv))}
+  ${kpi('(−) Perdas e falta de contagem',R(pr2(C.perdas-C.difCont)))}
+  ${kpi('(−) Comissões de canal',R(T.canais.T.cm))}
+  ${kpi('(−) Taxas de pagamento',R(T.canais.T.tx))}
+  ${kpi('(−) Motoboys (acertos)',R(M.tx))}
+  ${kpi('Sobrou (antes das contas fixas)',R(T.sobrou))}
+  <h2>CMV item a item</h2>
+  ${C.rows.filter(r=>r.ideal>0||r.perda>0).map(r=>`<div class="row"><span>${esc(r.n)}<br><small class="mut">ideal ${f3(r.ideal)} ${esc(r.u)}${r.real==null?'':' · real '+f3(r.real)+' '+esc(r.u)}${r.perda?' · perda '+f3(r.perda)+' '+esc(r.u):''} · ficou ${f3(r.contado==null?r.esperado:r.contado)} ${esc(r.u)}</small></span><b>${R(r.realValor==null?r.idealValor:r.realValor)}</b></div>`).join('')||'<p class="mut">Sem consumo de ingredientes no turno.</p>'}
+  <h2>Sangrias e saídas</h2>
+  ${(FC.desp||[]).filter(x=>x&&(x.d||x.v)).map(x=>`<div class="row"><span>${esc(x.d||'Saída')}</span><b>−${R(+String(x.v).replace(',','.')||0)}</b></div>`).join('')||'<p class="mut">Nenhuma sangria ou saída registrada.</p>'}
+  <h2>Ocorrências e cortesias</h2>
+  ${ocorr.length?ocorr.map(o=>`<div class="row"><span>${esc(o.tipo)}${o.cli?' · '+esc(o.cli):''}<br><small class="mut">${esc(o.desc||'')}${o.cortesia?' · cortesia: '+esc(o.cortesia):''}</small></span><b>${o.valor?R(o.valor):''}</b></div>`).join(''):'<p class="mut">Nenhuma ocorrência neste turno.</p>'}
+  ${maqRep(T.H)}
+  </details>`;
+  h+=`<section class="card"><h2>Fechar o turno</h2>
+  <p class="mut">${pend.length?'Falta conferir: '+esc(pend.join(', '))+'.':'Conferência completa. Ao fechar: backup automático, retrato arquivado com resumo de 1 página, caixa zerado e estoque contado como inicial do próximo turno.'}</p>
+  ${pend.length?`<label class="chk"><input type="checkbox" ${S.ftAssumir?'checked':''} onchange="S.ftAssumir=this.checked?1:0;draw()"> Assumo fechar com estas pendências (fica registrado no retrato)</label>`:''}
+  <button class="go ft-fechar" ${pend.length&&!S.ftAssumir?'disabled':''} onclick="ftFechar()">${pend.length?'FECHAR TURNO COM PENDÊNCIAS ASSUMIDAS':'FECHAR TURNO'}</button>
+  <div class="nv" style="margin-top:8px"><button class="back" onclick="ftPagina(1)">← Voltar aos números do turno</button>
+  <button class="back" onclick="fechBaixarBackup()">Baixar backup em arquivo (1 toque)</button></div></section>`;
+  return h;
+}
+function vFechResumo(){
+  if(!fechPode())return '';
+  const d=fechAtual(),L=fechHist();
+  if(d)return `<section class="card" style="border-color:var(--grn)"><h2>Fechamento de turno em andamento</h2><p class="mut">Página ${d.pag===2?2:1} de 2, começado por ${esc(d.por||'—')}. Pausar não perde nada.</p><button class="go" style="width:100%" onclick="S.cx='dia';S.fechPag=${d.pag===2?2:1};draw()">Continuar o fechamento de turno</button></section>`;
+  return `<section class="card"><h2>Fechamento de turno guiado</h2><p class="mut">Duas páginas: os números do turno com gráficos e a conferência guiada com uso ideal × real por ingrediente.${L.length?' Último: '+fcDf(L[0].dia)+', '+R(L[0].vendas)+'.':''}</p><button class="go" style="width:100%" onclick="S.cx='dia';draw()">Abrir o fechamento de turno</button></section>`;
+}
+function vFechDia(){
+  if(!fechPode())return '<p class="mut">Sem permissão. O fechamento de turno é do dono ou do gerente com acesso a Relatórios.</p>';
+  const d=fechAtual();
+  let h='<section class="card"><h2>Fechamento de turno guiado</h2>';
+  if(!d){
+    const ultimo=fechHist().find(x=>x.id===S.fechUltimo);
+    h+=`<p class="mut"><b>Página 1:</b> o turno em números — veredito simples, vendas por hora, canais, pagamento, termômetro do CMV e auto-auditoria contra a DRE. <b>Página 2:</b> conferência guiada — contar o caixa, conferir motoboys e entregas, contar os insumos, registrar as perdas — com o gráfico de uso ideal × real por ingrediente e sugestões. Ao fechar, o backup é automático, o retrato fica arquivado com resumo de 1 página e o turno zera para o próximo.</p>
+    <button class="go" style="width:100%" onclick="ftComecar()">Começar o fechamento do turno</button></section>`;
+    if(ultimo)h+=`<section class="card" style="border-color:var(--grn)"><h2>Turno fechado ✓ — resumo de 1 página</h2>
+      ${ftResumoLinhas(ultimo).map(l=>`<div class="row"><span>${esc(l[0])}</span><b>${esc(l[1])}</b></div>`).join('')}
+      <div class="nv" style="margin-top:8px"><button class="go" onclick="ftResumoPrint('${ultimo.id}')">Imprimir ou copiar o resumo</button>
+      <a class="back" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${ftResumoWhats(ultimo.id)}">Enviar resumo no WhatsApp</a></div></section>`;
+    return h+fechHistorico();
+  }
+  const pag=S.fechPag===2||d.pag===2?2:1;
+  const T=ftDados(d);
+  h+=`<p class="mut">Turno de ${fcDf(d.dia)} · começou às ${hm(d.criado)} por ${esc(d.por||'—')} · vendas desde ${hm(d.ini)}.</p>
+  <div class="ft-pags" role="tablist" aria-label="Páginas do fechamento de turno">
+    <button role="tab" aria-selected="${pag===1}" class="ft-pag${pag===1?' on':''}" onclick="ftPagina(1)">1 · O turno em números</button>
+    <button role="tab" aria-selected="${pag===2}" class="ft-pag${pag===2?' on':''}" onclick="ftPagina(2)">2 · Conferência e ideal × real</button>
+  </div>
+  ${S.fechErro?`<p class="err" role="alert">${esc(S.fechErro)}</p>`:''}
+  <div class="nv"><button class="back" onclick="fechPausar()">Pausar e voltar depois</button><button class="back" onclick="fechDescartar()">Descartar assistente</button></div></section>`;
+  h+=pag===1?ftPagina1(d,T):ftPagina2(d,T);
+  return h+fechHistorico();
+}
+/* ===== v121 ajuste: trava e desloga todo mundo ao fechar o turno =====
+   Último passo do checklist: ao concluir, encerra a sessão de todos,
+   zera os parâmetros do turno e volta para o login (ou, no modo
+   desenvolvimento sem senha, para a tela inicial limpa com o aviso).
+   O retrato arquivado e o resumo permanecem consultáveis ao entrar. */
+function ftTravarDeslogar(){
+  hist('acesso','Fechamento de turno: travou o sistema e deslogou todo mundo para o próximo turno.');
+  S.cart=[];S.ref='';S.tel='';S.cup=null;S.cupIn='';S.step=1;S.err='';S.ed=null;S.arm=0;
+  S.fechPag=1;S.ftAssumir=0;S.cx='res';S.tab='inicio';
+  try{sessionStorage.removeItem('pdv-sess');sessionStorage.removeItem('pdv-ult')}catch(e){}
+  if(typeof devOn==='function'&&devOn()){
+    devEntrar();S.tab='inicio';
+    draw();tOk('Turno fechado e sistema travado. Modo desenvolvimento sem senha: voltou para a tela inicial limpa, com o aviso.');
+  }else{
+    S.u=null;S.op='';S.le='';S.lx='Turno fechado. Entre com seu usuário para começar o próximo turno.';
+    draw();
+  }
+}
+/* ===== v121 ajuste: relatório de equipe (aba Equipe em Relatórios) =====
+   Vendas por hora por funcionário e relatório completo da equipe;
+   motoboy com entregas por hora E minutos por entrega. Pizza por hora
+   é da loja/cozinha como um todo (vários na linha), não por funcionário. */
+function eqpDados(H,X){
+  const func=new Map();
+  const pega=n=>{let e=func.get(n);if(!e){e={n,q:0,vC:0,horas:new Map(),ini:Infinity,fim:0,canc:0,ocorr:0,tmo:[]};func.set(n,e)}return e};
+  (H||[]).forEach(o=>{
+    const e=pega(String(o.op||'').trim()||'Sem operador'),h=new Date(o.t).getHours();
+    e.q++;e.vC+=rpCent(o.total);
+    const a=e.horas.get(h)||{h,q:0,vC:0};a.q++;a.vC+=rpCent(o.total);e.horas.set(h,a);
+    if(o.t<e.ini)e.ini=o.t;if(o.t>e.fim)e.fim=o.t;
+    if(+o.tai>0&&o.t>o.tai)e.tmo.push((o.t-o.tai)/6e4);
+  });
+  (X||[]).forEach(o=>{pega(String(o.op||'').trim()||'Sem operador').canc++});
+  if(typeof rm==='function')rm().ocorr.forEach(o=>{const e=func.get(String(o.por||'').trim());if(e)e.ocorr++});
+  const funcionarios=[...func.values()].map(e=>{
+    const horasAtivas=e.horas.size;
+    return {n:e.n,q:e.q,v:rpVal(e.vC),ticket:e.q?pr2(rpVal(e.vC)/e.q):0,horasAtivas,
+      porHora:horasAtivas?Math.round(e.q/horasAtivas*10)/10:0,
+      ini:e.ini===Infinity?null:e.ini,fim:e.fim||null,canc:e.canc,ocorr:e.ocorr,
+      tmo:e.tmo.length?Math.round(e.tmo.reduce((a,v)=>a+v,0)/e.tmo.length*10)/10:null,tmoQ:e.tmo.length,
+      horas:[...e.horas.values()].sort((a,b)=>a.h-b.h).map(a=>({h:a.h,q:a.q,v:rpVal(a.vC)}))};
+  }).sort((a,b)=>b.v-a.v);
+  const moto=new Map();
+  (H||[]).filter(o=>o.type==='Entrega'&&o.st===2).forEach(o=>{
+    const n=String(o.mb||'').trim()||'Sem motoboy anotado';
+    let e=moto.get(n);if(!e){e={n,q:0,ini:Infinity,fim:0,rotas:[]};moto.set(n,e)}
+    e.q++;const t=o.te||o.t;if(t<e.ini)e.ini=t;if(t>e.fim)e.fim=t;
+    if(o.ts&&o.te&&o.te>o.ts)e.rotas.push((o.te-o.ts)/6e4);
+  });
+  const motoboys=[...moto.values()].map(e=>{
+    const janelaH=e.fim>e.ini?Math.max((e.fim-e.ini)/36e5,1/6):1;
+    const porHora=Math.round(e.q/janelaH*10)/10;
+    return {n:e.n,q:e.q,porHora,minPorEntrega:porHora>0?Math.round(60/porHora*10)/10:null,
+      tempoMedioRota:e.rotas.length?Math.round(e.rotas.reduce((a,v)=>a+v,0)/e.rotas.length*10)/10:null,
+      janelaH:Math.round(janelaH*10)/10};
+  }).sort((a,b)=>b.q-a.q);
+  const pizzasHora=new Map();
+  (H||[]).forEach(o=>{const h=new Date(o.t).getHours();
+    const q=(Array.isArray(o.items)?o.items:[]).filter(i=>i&&i.k==='p').reduce((a,i)=>a+(+i.q||0),0);
+    if(q)pizzasHora.set(h,(pizzasHora.get(h)||0)+q)});
+  return {funcionarios,motoboys,
+    pizzasPorHora:[...pizzasHora.entries()].sort((a,b)=>a[0]-b[0]).map(([h,q])=>({h,q}))};
+}
+function vEquipe(){
+  const H=prd(),X=prd0().filter(o=>o.cx),D=eqpDados(H,X);
+  let h=pbr()+'<section class="card"><h2>Equipe no período</h2>';
+  if(!D.funcionarios.length&&!D.motoboys.length)
+    return h+'<p class="mut">Nenhuma venda no período para montar o relatório da equipe.</p></section>';
+  h+='<p class="mut">TMO = do início do atendimento (primeiro item da comanda, ou mesa aberta) até fechar o pedido. Pedido antigo ou de fluxo sem esse marco fica fora da média e o relatório diz em quantos foi medido. Tempo de preparo (makeline) não entra aqui: é da cozinha e mora nos Sinais Vitais, junto com pizzas por hora da linha.</p>';
+  h+=D.funcionarios.map(e=>`<div class="ft-passo"><h3><span>${esc(e.n)}</span><span class="ft-status ok">${R(e.v)}</span></h3>
+    ${kpi('Pedidos lançados',e.q+' · '+f3(e.porHora)+' por hora ativa')}
+    ${kpi('Ticket médio',R(e.ticket))}
+    ${kpi('Tempo médio de atendimento (TMO)',e.tmo==null?'sem marco medível no período':f3(e.tmo)+' min · medido em '+e.tmoQ+' de '+e.q+' pedidos')}
+    ${kpi('Horas ativas',e.horasAtivas+(e.ini?' · das '+hm(e.ini)+' às '+hm(e.fim):''))}
+    ${kpi('Cancelamentos dos pedidos dele',e.canc)}
+    ${e.ocorr?kpi('Ocorrências registradas por ele',e.ocorr):''}
+    <h2>Vendas por hora — ${esc(e.n)}</h2>
+    ${e.horas.length?bars(e.horas.map(a=>[a.h+'h · '+a.q+' ped.',a.v]),R):'<p class="mut">Sem vendas.</p>'}
+    </div>`).join('');
+  h+='</section><section class="card"><h2>Motoboys: entregas por hora e minutos por entrega</h2>'
+    +(D.motoboys.length?D.motoboys.map(m=>`<div class="ft-passo"><h3><span>${esc(m.n)}</span><span class="ft-status ok">${m.q} entregas</span></h3>
+      ${kpi('Entregas por hora',f3(m.porHora)+' entregas/hora')}
+      ${kpi('Minutos por entrega',m.minPorEntrega==null?'—':f3(m.minPorEntrega)+' min por entrega')}
+      ${m.tempoMedioRota!=null?kpi('Tempo médio de rota (saiu → entregue)',f3(m.tempoMedioRota)+' min'):''}
+      <p class="mut">Janela considerada: ${f3(m.janelaH)}h entre a primeira e a última entrega do período.</p></div>`).join('')
+      :'<p class="mut">Nenhuma entrega concluída no período.</p>')+'</section>';
+  h+=`<section class="card"><h2>Pizzas por hora — loja/cozinha como um todo</h2>
+  <p class="mut">Pizza por hora é da cozinha inteira, não de um funcionário: são vários na linha de montagem, então o número é da loja.</p>
+  ${D.pizzasPorHora.length?bars(D.pizzasPorHora.map(a=>[a.h+'h',a.q]),v=>f3(v)+' pizzas'):'<p class="mut">Nenhuma pizza vendida no período.</p>'}</section>`;
+  return h;
+}
 </script>
 </body>
 </html>
