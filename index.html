@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Fast Checkout v125: este arquivo é GERADO por
+<!-- Fast Checkout v126: este arquivo é GERADO por
      `node build.js` a partir de src/ (template + css + js modulares, na ordem
      original). Não edite o index.html gerado; edite src/ e rode o build.
      A versão acima vem do marcador window.FC_VERSAO e acompanha o código. -->
@@ -1280,7 +1280,7 @@ document.documentElement.lang='pt-BR';
    preenchido, o formato/DDD é validado. Nenhuma chave nem formato
    de dado gravado muda: telefone continua gravado como digitado
    (a máscara é só de exibição/validação), valores continuam números. */
-window.FC_VERSAO='v125';
+window.FC_VERSAO='v126';
 var FC_VAL=(function(){
   function dig(v){return String(v==null?'':v).replace(/\D/g,'')}
   function ok(extra){var r={ok:1,erro:''};if(extra)for(var k in extra)r[k]=extra[k];return r}
@@ -2006,7 +2006,7 @@ function cfNorm(x){
   const g=x.sg&&typeof x.sg==='object'&&!Array.isArray(x.sg)?x.sg:{};
   const gm=g.m&&typeof g.m==='object'&&!Array.isArray(g.m)?g.m:{};
   const sgM={mo:Math.max(0,Math.floor(+gm.mo)||0),ac:Math.max(0,Math.floor(+gm.ac)||0),re:Math.max(0,Math.floor(+gm.re)||0),vl:cfNum(gm.vl,1e7)};
-  return {ch:ch.slice(0,12),tx,req:x.req?1:0,sg:{on:g.on===0||g.on===false?0:1,c:Array.isArray(g.c)?SGC.filter(k=>g.c.includes(k)):SGC.slice(),int:g.int==='normal'?'normal':'discreta',manual:String(g.manual==null?'':g.manual).slice(0,60),m:sgM},fi:fiNorm(x.fi),av:avNorm(x.av),cup:cupNorm(x.cup),maq:maqNorm(x.maq),...(fechNorm(x.fech)?{fech:fechNorm(x.fech)}:{}),...(typeof navNorm==='function'&&Object.keys(navNorm(x.nav).ocultos).length?{nav:navNorm(x.nav)}:{}),mg:mgNorm(x.mg),mt:{f:cfNum(x.mt&&x.mt.f,1e7),t:cfNum(x.mt&&x.mt.t,1e5)},...(mkNorm(x.mk).cf?{mk:{cf:1}}:{}),...(prN(x.pr).n!==7||prN(x.pr).a!==70||prN(x.pr).auto?{pr:prN(x.pr)}:{}),...(pixN(x.pix)?{pix:pixN(x.pix)}:{}),...(drN(x.dre)?{dre:drN(x.dre)}:{}),...(opNorm(x.op)?{op:opNorm(x.op)}:{}),...(typeof rmNorm==='function'?{rm:rmNorm(x.rm)}:{}),...(typeof o1Norm==='function'&&x.o1?{o1:o1Norm(x.o1)}:{}),...(negNorm(x.neg)!=='pizzaria'?{neg:negNorm(x.neg)}:{}),...(x.dev&&typeof x.dev==='object'&&x.dev.semSenha===0?{dev:{semSenha:0}}:{})}
+  return {ch:ch.slice(0,12),tx,req:x.req?1:0,sg:{on:g.on===0||g.on===false?0:1,c:Array.isArray(g.c)?SGC.filter(k=>g.c.includes(k)):SGC.slice(),int:g.int==='normal'?'normal':'discreta',manual:String(g.manual==null?'':g.manual).slice(0,60),m:sgM},fi:fiNorm(x.fi),av:avNorm(x.av),cup:cupNorm(x.cup),maq:maqNorm(x.maq),...(fechNorm(x.fech)?{fech:fechNorm(x.fech)}:{}),...(typeof navNorm==='function'&&Object.keys(navNorm(x.nav).ocultos).length?{nav:navNorm(x.nav)}:{}),mg:mgNorm(x.mg),mt:{f:cfNum(x.mt&&x.mt.f,1e7),t:cfNum(x.mt&&x.mt.t,1e5)},...(mkNorm(x.mk).cf?{mk:{cf:1}}:{}),...(prN(x.pr).n!==7||prN(x.pr).a!==70||prN(x.pr).auto?{pr:prN(x.pr)}:{}),...(pixN(x.pix)?{pix:pixN(x.pix)}:{}),...(drN(x.dre)?{dre:drN(x.dre)}:{}),...(opNorm(x.op)?{op:opNorm(x.op)}:{}),...(typeof rmNorm==='function'?{rm:rmNorm(x.rm)}:{}),...(typeof o1Norm==='function'&&x.o1?{o1:o1Norm(x.o1)}:{}),...(negNorm(x.neg)!=='pizzaria'?{neg:negNorm(x.neg)}:{}),...(typeof chamadaNorm==='function'&&x.chamada?{chamada:chamadaNorm(x.chamada)}:{}),...(x.dev&&typeof x.dev==='object'&&x.dev.semSenha===0?{dev:{semSenha:0}}:{})}
 }
 let CF=cfNorm();
 const BKIT=300000;
@@ -5546,7 +5546,7 @@ async function novoUsr(){const n=$('#un').value.trim(),l=$('#ul').value.trim().t
 function vUsr(){
   if(!S.u||S.u.r!=='dono')return '<p class="mut">Sem permissão para esta tela. Peça ao dono ou ao gerente para liberar o seu acesso em Configurações.</p>';
   const opt=sel=>Object.keys(NV).map(k=>`<option value="${k}" ${k===sel?'selected':''}>${NV[k]}</option>`).join('');
-  let h=(typeof vNegocio==='function'?vNegocio():'')+vDev()+vPr()+vPixCfg()+vPerm()+vNavCfg()+vIdl()+vPx();
+  let h=(typeof vNegocio==='function'?vNegocio():'')+(typeof vMultiTela==='function'?vMultiTela():'')+vDev()+vPr()+vPixCfg()+vPerm()+vNavCfg()+vIdl()+vPx();
   if(S.ue)h+=`<p class="${S.uk?'okc':'err'}">${esc(S.ue)}</p>`;
   h+=US.map((u,i)=>`<section class="card ed"><div class="row"><b>${esc(u.n)}</b><span class="tag ${u.a===0?'':'s1'}">${u.a===0?'Inativo':NV[u.r]}</span></div><p class="mut">Login: ${esc(u.l)}</p>${tnLeft(u.l)?`<p class="err">Entrada bloqueada até às ${hm(tnLeft(u.l))}, por senhas erradas.</p><button class="back" style="width:100%;margin:0 0 6px" onclick="usrDesb(${i})">Desbloquear a entrada</button>`:''}<label class="fl">Nível<select onchange="usrNv(${i},this.value)">${opt(u.r)}</select></label><div class="row"><input type="password" id="np${i}" placeholder="Nova senha"><button class="back" onclick="trocaSenha(${i})">Trocar senha</button></div><div class="row"><button class="back" onclick="ask('${u.a===0?'Reativar':'Desativar'} o usuário '+US[${i}].n+'?',()=>usrAtivo(${i}))">${u.a===0?'Reativar':'Desativar'}</button><button class="back" style="color:var(--red)" onclick="ask('Apagar o usuário '+US[${i}].n+'?',()=>usrDel(${i}))">Apagar</button></div></section>`).join('');
   return h+`<section class="card ed"><h2>Novo usuário</h2><label class="fl">Nome<input type="text" id="un"></label><label class="fl">Login<input type="text" id="ul" autocapitalize="none"></label><label class="fl">Senha<input type="password" id="up"></label><label class="fl">Nível<select id="ur">${opt('atendente')}</select></label><button class="go" onclick="novoUsr()">Cadastrar usuário</button></section>`+vBk();
@@ -10248,7 +10248,7 @@ async function pxCarrega(){
 }
 /* ---------- eventos e comandos ---------- */
 function pxEv(ev,t,from,to,reason,c,u2){
-  const e={uuid:u2||(c&&c.uuid)||pxUuid(),ev,oid:t.oid,n:t.n,iid:t.iid,tid:t.id,from:from||'',to:to||'',reason:String(reason||'').slice(0,200),user:(S.u&&S.u.id)||'',un:String((S.u&&S.u.n)||'').slice(0,40),dev:pxDev(),t:Date.now(),src:(c&&c.src)||'manual'};
+  const e={uuid:u2||(c&&c.uuid)||pxUuid(),ev,oid:t.oid,n:t.n,iid:t.iid,tid:t.id,from:from||'',to:to||'',reason:String(reason||'').slice(0,200),user:(S.u&&S.u.id)||'',un:String((c&&c.quem)||(S.u&&S.u.n)||'').slice(0,40),dev:pxDev(),t:Date.now(),src:(c&&c.src)||'manual'};
   PX.events.push(e);PX.eu.add(e.uuid);return e
 }
 const PXNEED={start:'mkavanca',advance:'mkavanca',pause:'mkpausa',resume:'mkpausa',correct:'mkvolta'};
@@ -12271,6 +12271,307 @@ function relDetalhe(x){
     h+='<section class="card"><h2>Alertas do fechamento</h2>'+x.alertas.map(a=>`<p class="err">• ${esc(a)}</p>`).join('')+'</section>';
   return h;
 }
+/* ===== v126: Multi-tela da makeline — Etapa A (prova viva) =====
+   Regra do Renan (19/12/2026), fluxo LINEAR obrigatório:
+     caixa -> Montagem -> Forno -> Expedição ou Delivery
+   O pedido anda estação por estação, sem pular etapa: Montagem só libera
+   para o Forno, Forno só libera para Expedição/Delivery, Expedição
+   finaliza (retirada/mesa) e delivery vai para o despacho/motoboy.
+   Avanço fora da linha não existe: comando de estação errada é recusado e
+   registrado; recall volta UMA etapa, também registrado.
+
+   Como funciona: o programa Windows do caixa sobe o servidor da loja na
+   rede local (windows/servidor-loja.js). Este módulo (no caixa) empurra o
+   retrato da produção e recebe os comandos das telas pareadas por PIN.
+   Fora do programa Windows (arquivo/Claude/celular) nada muda: sem ponte
+   do programa, o painel explica e o PDV segue offline como sempre.
+   Nenhum formato/chave muda; a multi-tela só lê pedidos/tarefas e aplica
+   os mesmos comandos que a makeline local já aplicava (pxCmd/av). */
+const MT_ESTACOES=['Montagem','Forno','Expedição'];
+const MT_PROXIMA={Montagem:'Forno',Forno:'Expedição',Expedição:'Pronto / Delivery'};
+/* etapa da tarefa -> estação da tela. Bebida/sobremesa (setor Expedição,
+   rota recebido->pronto) já nasce na Expedição: não é pular etapa, é a
+   rota dela — quem anda na linha da pizza é o item de produção. */
+function mtEstacaoDaTarefa(t){
+  if(!t||t.status==='concluido'||t.status==='cancelado')return '';
+  const setor=typeof o1Setor==='function'?o1Setor(t.cat):'';
+  if(t.stage==='recebido'&&setor==='Expedição')return 'Expedição';
+  if(t.stage==='recebido'||t.stage==='montagem')return 'Montagem';
+  if(t.stage==='forno')return 'Forno';
+  if(t.stage==='finalizacao')return 'Expedição';
+  return '';
+}
+function mtProximaEstacao(t){
+  const R=pxRota(t.cat),i=R.indexOf(t.stage);
+  if(i<0||i+1>=R.length)return 'Pronto / Delivery';
+  const fake={...t,stage:R[i+1],status:R[i+1]==='pronto'?'concluido':'em_andamento'};
+  return mtEstacaoDaTarefa(fake)||'Pronto / Delivery';
+}
+/* ---------- histórico do pedido (pedido do Renan, 19/12/2026) ----------
+   Cada card tem botão Histórico: linha do tempo completa do pedido —
+   criado no caixa, entrou em cada estação, quem/quando deu baixa em cada
+   etapa, recall/correção, pronto, saiu para expedição/delivery. Baixa
+   errada se corrige voltando UMA etapa a partir do histórico, com registro
+   de quem corrigiu e quando, SEM apagar o registro original (os eventos
+   de produção são só-acréscimo e já persistem no caixa/IndexedDB+backup). */
+function mtHistoricoPedido(o){
+  const linha=[];
+  if(!o)return {n:0,ref:'',linha,tarefas:[]};
+  linha.push({t:o.t||0,txt:'Pedido criado no caixa',quem:o.op||''});
+  const oid=PX.on?pxOid(o):'';
+  if(PX.on){
+    PX.events.filter(e=>e.oid===oid).slice().sort((a,b)=>a.t-b.t).forEach(e=>{
+      const t=pxFind(e.tid),it=t?(o.items||[]).find(x=>x.iid===t.iid):null,nome=it?it.name:(t?t.cat:'');
+      const de=PXE[e.from]||e.from,para=PXE[e.to]||e.to;let txt='';
+      if(e.ev==='PRODUCTION_TASK_CREATED')txt='Entrou na linha'+(nome?' — '+nome:'');
+      else if(e.ev==='PRODUCTION_TASK_STARTED')txt='Baixa em Montagem'+(nome?' — '+nome:'')+' → Forno';
+      else if(e.ev==='PRODUCTION_STAGE_ADVANCED')txt='Baixa em '+de+(nome?' — '+nome:'')+' → '+para;
+      else if(e.ev==='PRODUCTION_TASK_CORRECTED')txt='Correção: voltou de '+de+' para '+para+(nome?' — '+nome:'')+(e.reason?' ('+e.reason+')':'');
+      else if(e.ev==='PRODUCTION_TASK_COMPLETED')txt='Item pronto na Expedição'+(nome?' — '+nome:'');
+      else if(e.ev==='ORDER_PRODUCTION_READY')txt='Pedido pronto';
+      else if(e.ev==='PRODUCTION_TASK_CANCELLED')txt='Item cancelado'+(nome?' — '+nome:'');
+      else if(e.ev==='PRODUCTION_TASK_PAUSED')txt='Pausado em '+de+(nome?' — '+nome:'');
+      else if(e.ev==='PRODUCTION_TASK_RESUMED')txt='Retomado em '+de+(nome?' — '+nome:'');
+      if(txt)linha.push({t:e.t,txt,quem:e.un||''});
+    });
+  }
+  if(o.tp)linha.push({t:o.tp,txt:'Pronto para '+(o.type==='Entrega'?'expedição/delivery':'retirada/mesa'),quem:''});
+  if(o.ts)linha.push({t:o.ts,txt:'Saiu para delivery'+(o.mb?' com '+o.mb:''),quem:''});
+  if(o.te)linha.push({t:o.te,txt:'Entregue',quem:''});
+  linha.sort((a,b)=>a.t-b.t);
+  const tarefas=PX.on?pxTs(o).filter(t=>t.status!=='cancelado').map(t=>{
+    const it=(o.items||[]).find(x=>x.iid===t.iid)||{},R=pxRota(t.cat);
+    return {tid:t.id,nome:it.name||t.cat,etapa:PXE[t.stage]||t.stage,
+      estacaoAtual:mtEstacaoDaTarefa(t)||(t.status==='concluido'?'Pronto':''),podeVoltar:R.indexOf(t.stage)>0};
+  }):[];
+  return {n:o.n,ref:o.ref||'',linha,tarefas};
+}
+/* correção a partir do histórico no caixa: volta uma etapa, registrado */
+function mtCorrigir(tid){
+  const r=mtAplicarComando({tipo:'recall',tid,estacao:'Caixa'+(S.u&&S.u.n?' ('+S.u.n+')':'')});
+  if(!r.ok&&typeof tAviso==='function')tAviso(r.erro);
+  draw();
+}
+function mtHistoricoHtml(n){
+  const o=S.orders.find(x=>x.n===n);if(!o)return '';
+  const h=mtHistoricoPedido(o),hm=t=>t?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
+  return `<section class="card ed"><h2>Histórico do pedido #${o.n}${o.ref?' · '+esc(o.ref):''}</h2>
+    <p class="mut">Linha do tempo completa. Corrigir volta uma etapa e fica registrado — o registro original nunca é apagado.</p>
+    ${h.linha.map(e=>`<p style="margin:6px 0"><b>${hm(e.t)}</b> ${esc(e.txt)}${e.quem?' <span class="mut">— '+esc(e.quem)+'</span>':''}</p>`).join('')}
+    ${h.tarefas.filter(t=>t.podeVoltar).map(t=>`<button class="back" style="width:100%;margin-top:6px" onclick="ask('Voltar uma etapa: ${esc(t.nome)} está em ${esc(t.etapa)}. A correção fica registrada no histórico.',()=>mtCorrigir('${t.tid}'))">↩ Corrigir baixa — ${esc(t.nome)} (${esc(t.etapa)} → etapa anterior)</button>`).join('')}
+    <button class="back" style="width:100%;margin-top:8px" onclick="S.mtHist=0;draw()">Fechar histórico</button></section>`;
+}
+/* retrato que vai para as telas: só produção aberta, sem valores/pagamento */
+function mtRetrato(){
+  const pedidos=S.orders.filter(o=>o&&!o.cx&&!o.ar&&o.st===0&&agLib(o)).map(o=>{
+    const tarefas=PX.on?pxTs(o).filter(t=>t.status!=='concluido'&&t.status!=='cancelado'):[];
+    let itens;
+    if(tarefas.length){
+      itens=tarefas.map(t=>{
+        const it=(o.items||[]).find(x=>x.iid===t.iid)||{};
+        const est=mtEstacaoDaTarefa(t),prox=mtProximaEstacao(t);
+        return {tid:t.id,nome:it.name||t.cat,q:1,obs:it.ob||'',cat:t.cat,etapa:t.stage,
+          estacaoAtual:est,proximaEstacao:prox,
+          rotulo:t.stage==='recebido'&&est==='Montagem'?'Começar montagem'
+            :prox==='Pronto / Delivery'?'Marcar pronto / chamar delivery':'Liberar para '+prox};
+      }).filter(i=>i.estacaoAtual);
+    }else{
+      /* makeline nova desligada: item vai para a estação do setor dele e
+         só a Expedição marca o pedido pronto (linha continua valendo) */
+      itens=(o.items||[]).map(it=>({tid:'',nome:it.name,q:it.q||1,obs:it.ob||'',
+        cat:it.cat||(it.k==='p'?'Pizzas':'Outros'),etapa:'recebido',
+        estacaoAtual:typeof o1Setor==='function'?o1Setor(it.cat||(it.k==='p'?'Pizzas':'Outros')):'Montagem',
+        proximaEstacao:''}));
+      itens.forEach(i=>{i.proximaEstacao=MT_PROXIMA[i.estacaoAtual]||'Pronto / Delivery'});
+    }
+    return {n:o.n,ref:o.ref||'',tipo:o.type||'',t:o.t||0,prazo:+o.sc>0?+o.sc:0,itens};
+  }).filter(p=>p.itens.length);
+  /* históricos acompanham o pedido para as telas (produção + prontos
+     recentes, para corrigir baixa errada logo depois do bump) */
+  const historicos={};
+  S.orders.filter(o=>o&&!o.cx&&!o.ar&&(o.st===0||(o.st===1&&o.tp&&Date.now()-o.tp<30*6e4)))
+    .forEach(o=>{historicos[o.n]=mtHistoricoPedido(o)});
+  return {versao:window.FC_VERSAO||'',agora:Date.now(),pedidos,historicos,chamada:mtChamada()};
+}
+/* ---------- TV de chamada do cliente (sugestão 7, Renan 19/12/2026) ----------
+   Tela pareada tipo "Chamada", ligada à Expedição: pedido pronto para
+   retirada/mesa mostra o NOME gigante com o nome/logotipo da loja.
+   Nome some ao retirar (st=2) ou após o tempo configurável. Poucos
+   elementos, contraste forte, entrada suave e som configurável ficam
+   na página da tela; aqui o caixa só manda quem está pronto. */
+function chamadaNorm(x){
+  x=x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+  return {minutos:Math.max(1,Math.min(120,Math.floor(+x.minutos)||10)),
+    som:x.som===0?0:1,nome:String(x.nome==null?'':x.nome).trim().slice(0,60)};
+}
+const chamadaCfg=()=>chamadaNorm(CF.chamada);
+function mtChamada(){
+  const cfg=chamadaCfg();
+  const loja=cfg.nome||(typeof lojaGeo==='function'?lojaGeo().nome:'')||MP.nome||'Fast Checkout';
+  const prontos=S.orders.filter(o=>o&&!o.cx&&!o.ar&&o.st===1&&!o.ts&&o.tp
+      &&(o.type==='Retirar'||o.type==='No local')&&Date.now()-o.tp<cfg.minutos*6e4)
+    .sort((a,b)=>a.tp-b.tp)
+    .map(o=>({n:o.n,ref:o.ref||('Pedido '+o.n),tipo:o.type,tp:o.tp}));
+  return {loja,som:cfg.som,minutos:cfg.minutos,prontos};
+}
+function mtChamadaCfg(campo,valor){
+  const cfg=chamadaCfg();
+  if(campo==='minutos')cfg.minutos=Math.max(1,Math.min(120,Math.floor(+valor)||10));
+  if(campo==='som')cfg.som=valor?1:0;
+  if(campo==='nome')cfg.nome=String(valor||'').trim().slice(0,60);
+  CF.chamada=cfg;save();mtEmpurrarLogo();draw();
+}
+/* aplica comando vindo de uma tela, com a trava da linha:
+   - advance: só se o item está AGORA na estação que mandou; anda 1 etapa.
+   - recall: volta 1 etapa, com motivo registrado.
+   - pronto (sem tarefas): só a Expedição finaliza o pedido.
+   Devolve {ok,erro} — recusa nunca mexe no pedido. */
+function mtAplicarComando(c){
+  if(!c||typeof c!=='object')return {ok:false,erro:'Comando vazio.'};
+  if(c.tipo==='advance'||c.tipo==='recall'){
+    if(!PX.on)return {ok:false,erro:'A Makeline nova está desligada no caixa.'};
+    const t=pxFind(c.tid);
+    if(!t)return {ok:false,erro:'Item não encontrado no caixa.'};
+    const onde=mtEstacaoDaTarefa(t);
+    if(c.tipo==='advance'){
+      if(!onde)return {ok:false,erro:'Item já saiu da linha (pronto ou cancelado).'};
+      if(onde!==c.estacao){
+        hist('andamento','Multi-tela: avanço fora da linha recusado — item do pedido #'+t.n+' está em '+onde+', comando veio de '+(c.estacao||'?')+'.');
+        return {ok:false,erro:'Fora da linha: o item está em '+onde+', não em '+(c.estacao||'?')+'.'};
+      }
+      const r=pxCmd({tipo:'advance',tid:t.id,sys:1,src:'estacao',quem:c.estacao+' (tela)',reason:'Liberado por '+c.estacao});
+      if(!r.ok)return r;
+      hist('andamento','Multi-tela: '+c.estacao+' liberou item do pedido #'+t.n+' para '+mtProximaEstacao(t)+'.');
+      const o=S.orders.find(x=>pxOid(x)===t.oid);
+      if(o&&o.st===0&&pxPed(o).todas)av(o.n);
+      save();mtEmpurrarLogo();draw();
+      return {ok:true};
+    }
+    /* recall: volta exatamente uma etapa da rota, registrado */
+    const R=pxRota(t.cat),i=R.indexOf(t.stage);
+    if(i<=0)return {ok:false,erro:'O item já está no começo da linha.'};
+    const r=pxCmd({tipo:'correct',tid:t.id,to:R[i-1],sys:1,src:'estacao',quem:(c.estacao||'tela')+' (correção)',
+      reason:'Correção de baixa por '+(c.estacao||'tela')+': voltou uma etapa'});
+    if(!r.ok)return r;
+    hist('andamento','Multi-tela: recall — item do pedido #'+t.n+' voltou de '+(PXE[R[i]]||R[i])+' para '+(PXE[R[i-1]]||R[i-1])+'.');
+    save();mtEmpurrarLogo();draw();
+    return {ok:true};
+  }
+  if(c.tipo==='pronto'){
+    if(c.estacao!=='Expedição'){
+      hist('andamento','Multi-tela: pronto fora da linha recusado — pedido #'+c.n+', comando veio de '+(c.estacao||'?')+' (só a Expedição finaliza).');
+      return {ok:false,erro:'Só a Expedição finaliza o pedido. A linha é Montagem → Forno → Expedição.'};
+    }
+    const o=S.orders.find(x=>x.n===c.n);
+    if(!o||o.cx||o.st!==0)return {ok:false,erro:'Pedido não está em produção.'};
+    hist('andamento','Multi-tela: Expedição marcou o pedido #'+o.n+' como pronto.');
+    av(o.n);mtEmpurrarLogo();
+    return {ok:true};
+  }
+  return {ok:false,erro:'Comando desconhecido.'};
+}
+/* ---------- ligação com o servidor da loja (só no programa Windows) ---------- */
+let MT={ligado:false,info:null,erro:'',ultimoHash:'',fonte:null,timer:null,seqVisto:0};
+const mtPonte=()=>{try{return window.fastCheckoutDesktop&&window.fastCheckoutDesktop.multiTela||null}catch(e){return null}};
+const mtBase=()=>{const p=mtPonte();return p?'http://127.0.0.1:'+p.porta:''};
+function mtFetch(rota,op){
+  const p=mtPonte();if(!p)return Promise.reject(new Error('sem programa Windows'));
+  op=op||{};op.headers={...(op.headers||{}),'X-FC-Caixa':p.token};
+  if(op.corpo){op.method='POST';op.headers['Content-Type']='application/json';op.body=JSON.stringify(op.corpo);delete op.corpo}
+  return fetch(mtBase()+rota,op).then(r=>r.json().then(j=>({ok:r.ok,j})));
+}
+function mtEmpurrar(){
+  if(!mtPonte())return Promise.resolve(false);
+  const retrato=mtRetrato(),hash=JSON.stringify(retrato.pedidos);
+  if(hash===MT.ultimoHash&&MT.ligado)return Promise.resolve(true);
+  return mtFetch('/caixa/estado',{corpo:{retrato}}).then(x=>{
+    MT.ligado=!!x.ok;MT.erro=x.ok?'':'o servidor da loja recusou o retrato';
+    if(x.ok)MT.ultimoHash=hash;
+    return MT.ligado;
+  }).catch(e=>{MT.ligado=false;MT.erro='servidor da loja não respondeu ('+String(e&&e.message||e).slice(0,60)+'). O caixa segue vendendo offline.';return false});
+}
+let mtTimerEmpurra=null;
+function mtEmpurrarLogo(){
+  if(!mtPonte())return;
+  clearTimeout(mtTimerEmpurra);
+  mtTimerEmpurra=setTimeout(()=>{mtEmpurrar()},250);
+}
+function mtAtualizarInfo(){
+  if(!mtPonte())return Promise.resolve(null);
+  return mtFetch('/caixa/info').then(x=>{if(x.ok){MT.info=x.j;MT.ligado=true;MT.erro=''}return MT.info})
+    .catch(e=>{MT.ligado=false;MT.erro='servidor da loja não respondeu. O caixa segue vendendo offline.';return null});
+}
+function mtNovoPin(){
+  return mtFetch('/caixa/novo-pin',{corpo:{}}).then(x=>{if(x.ok)MT.info=x.j;draw()}).catch(()=>{});
+}
+function mtLigar(){
+  if(!mtPonte()||MT.fonte)return;
+  try{
+    const p=mtPonte();
+    MT.fonte=new EventSource(mtBase()+'/caixa/eventos?caixa='+encodeURIComponent(p.token));
+    MT.fonte.addEventListener('comando',ev=>{
+      try{
+        const c=JSON.parse(ev.data);
+        if(c.seq&&c.seq<=MT.seqVisto)return;
+        if(c.seq)MT.seqVisto=c.seq;
+        const r=mtAplicarComando(c);
+        if(!r.ok&&typeof tAviso==='function')tAviso('Multi-tela: '+r.erro);
+        mtFetch('/caixa/comandos/ack',{corpo:{ate:MT.seqVisto}}).catch(()=>{});
+      }catch(e){}
+    });
+    MT.fonte.addEventListener('estacoes',ev=>{try{MT.info=JSON.parse(ev.data);draw()}catch(e){}});
+    MT.fonte.addEventListener('info',ev=>{try{MT.info=JSON.parse(ev.data);MT.ligado=true;draw()}catch(e){}});
+    MT.fonte.onerror=()=>{MT.ligado=false};
+  }catch(e){MT.erro='não foi possível ligar na multi-tela: '+String(e&&e.message||e).slice(0,60)}
+  mtAtualizarInfo().then(()=>{mtEmpurrar();draw()});
+  if(!MT.timer)MT.timer=setInterval(()=>{mtEmpurrar()},5000);
+}
+/* toda redesenho do caixa agenda empurrar o retrato novo para as telas
+   (save é constante; o hash evita empurrar retrato igual) */
+if(typeof draw==='function'&&!draw.__mt){
+  const drawOriginal=draw;
+  draw=function(){const r=drawOriginal.apply(this,arguments);mtEmpurrarLogo();return r};
+  draw.__mt=1;
+}
+function mtQrSvg(texto,px){
+  try{
+    const q=qrGen(texto),b=4,t=q.n+b*2;let d='';
+    for(let y=0;y<q.n;y++){let x=0;while(x<q.n){if(q.mod[y][x]){let e=x;while(e<q.n&&q.mod[y][e])e++;d+='M'+(x+b)+' '+(y+b)+'h'+(e-x)+'v1h-'+(e-x)+'z';x=e}else x++}}
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" width="${px||220}" height="${px||220}" shape-rendering="crispEdges" role="img" aria-label="QR Code para parear a tela da makeline"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }catch(e){return ''}
+}
+function mtListaHistoricoHtml(){
+  const L=S.orders.filter(o=>o&&!o.cx&&!o.ar&&(o.st===0||(o.st===1&&o.tp&&Date.now()-o.tp<30*6e4)));
+  let h='';
+  if(S.mtHist)h+=mtHistoricoHtml(S.mtHist);
+  if(L.length)h+=`<section class="card ed"><h2>Histórico dos pedidos em produção</h2>
+    <p class="mut">Baixa errada na makeline? Abra o histórico do pedido e corrija voltando uma etapa — fica registrado quem corrigiu e quando.</p>
+    ${L.map(o=>`<button class="back" style="width:100%;margin-top:6px;text-align:left" onclick="S.mtHist=${o.n};draw()">🕘 Histórico #${o.n}${o.ref?' · '+esc(o.ref):''} (${esc(o.type||'')})</button>`).join('')}</section>`;
+  return h;
+}
+function vMultiTela(){
+  if(!S.u||S.u.r!=='dono')return '';
+  const p=mtPonte();
+  if(!p)return `<section class="card ed"><h2>Multi-tela da makeline</h2>
+    <p class="mut">Fluxo linear: <b>caixa → Montagem → Forno → Expedição / Delivery</b>, sem pular etapa.</p>
+    <p class="mut">As telas das estações ligam pelo <b>programa Windows do caixa</b>, que vira o servidor da loja na rede local. Neste aparelho (arquivo/navegador) não há servidor: abra o programa Windows no caixa e volte aqui para ver o QR e o PIN de pareamento. O PDV segue vendendo offline normalmente.</p></section>`+mtListaHistoricoHtml();
+  const info=MT.info||{},url=(info.urls&&info.urls[0])||'',pin=info.pin||'••••';
+  const telas=(info.estacoes||[]).map(e=>esc(e.estacao)).join(', ')||'nenhuma ainda';
+  return `<section class="card ed"><h2>Multi-tela da makeline</h2>
+    <p class="mut">Fluxo linear: <b>caixa → Montagem → Forno → Expedição / Delivery</b>, sem pular etapa. Cada tablet mostra só a estação dele e libera para a próxima.</p>
+    ${MT.ligado?'<p class="okc">Servidor da loja ligado neste caixa.</p>':`<p class="low">Servidor da loja sem responder. ${esc(MT.erro||'')} O caixa segue vendendo offline.</p>`}
+    <p>1. No tablet da estação, abra <b>${esc(url||'o endereço da loja')}</b> no navegador (mesmo Wi-Fi da loja, sem internet).<br>
+    2. Escolha a estação e digite o PIN: <b style="font-size:28px;letter-spacing:6px">${esc(pin)}</b></p>
+    ${url?`<div style="text-align:center">${mtQrSvg(url+'?pin='+pin,220)}<p class="mut">Ou aponte a câmera do tablet para o QR — ele já abre com o PIN preenchido.</p></div>`:''}
+    <p class="mut">Telas pareadas: ${telas}. Conectadas agora: ${info.telasConectadas||0}. Para a <b>TV de chamada do cliente</b>, pareie a TV escolhendo a estação <b>Chamada</b>: pedido pronto para retirada/mesa mostra o nome gigante com o nome da loja.</p>
+    <label class="fl">Nome da loja na TV de chamada (vazio usa o nome configurado da loja)<input type="text" maxlength="60" value="${esc(chamadaCfg().nome)}" onchange="mtChamadaCfg('nome',this.value)"></label>
+    <label class="fl">Nome fica na TV por (minutos)<input type="number" inputmode="numeric" min="1" max="120" value="${chamadaCfg().minutos}" onchange="mtChamadaCfg('minutos',this.value)"></label>
+    <label class="mkck"><input type="checkbox" ${chamadaCfg().som?'checked':''} onchange="mtChamadaCfg('som',this.checked)"><span>Som de chamada na TV quando um pedido fica pronto</span></label>
+    <button class="back" style="width:100%" onclick="ask('Trocar o PIN? Telas já pareadas continuam; telas novas vão precisar do PIN novo.',()=>mtNovoPin())">Trocar o PIN</button>
+    <p class="mut">Se o Windows pedir permissão do firewall na primeira vez, toque em <b>Permitir</b> (rede privada) — é o que deixa os tablets enxergarem o caixa. Se o endereço mudar, o QR daqui sempre aponta para o endereço atual.</p>
+  </section>`+mtListaHistoricoHtml();
+}
+if(typeof window!=='undefined'&&mtPonte())setTimeout(mtLigar,800);
 </script>
 </body>
 </html>
